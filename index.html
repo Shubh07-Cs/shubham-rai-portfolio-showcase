@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shubham Kumar Rai — AI Engineer &amp; Full-Stack Developer</title>
+  <meta name="description" content="Portfolio of Shubham Kumar Rai: LLM apps, RAG pipelines, multi-agent systems and real-time web apps, presented as an interactive 3D spiral staircase.">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/tailwind-config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;family=Commissioner:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="assets/base.css">
+  <script src="assets/projects.js"></script>
+  <style>
+    #category-menu-panel {
+      transform-origin: top right;
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #category-menu-panel.is-closed {
+      opacity: 0;
+      transform: scale(0.95) translateY(-6px);
+      pointer-events: none;
+    }
+    #category-menu-panel.is-open {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+    /* One project per screen: each scroll gesture snaps to the next section. */
+    html { scroll-snap-type: y mandatory; }
+    .snap-section { height: 100vh; height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; }
+
+    /* Intro panel and project card share the same spot and swap. */
+    .stage-panel { transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1), transform 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .stage-panel.is-hidden { opacity: 0; transform: translateY(18px); pointer-events: none; }
+
+    /* Slide-in when the active project changes. */
+    #active-step-card { transition: opacity 360ms cubic-bezier(0.16, 1, 0.3, 1), transform 360ms cubic-bezier(0.16, 1, 0.3, 1); }
+    #active-step-card.is-entering { opacity: 0; transform: translateY(14px); transition: none; }
+
+    /* Big titles shrink with the viewport so long names like "IndianLawAI" stay on one line. */
+    @media (min-width: 768px) {
+      #step-title, #intro-heading { font-size: clamp(38px, 3.7vw, 60px); line-height: 1.06; }
+    }
+
+    /* Progress rail */
+    .rail-tick { display: flex; align-items: center; justify-content: flex-end; width: 40px; height: 22px; }
+    .rail-tick span { display: block; height: 2px; width: 12px; border-radius: 2px; background: #474555; transition: width 300ms cubic-bezier(0.16, 1, 0.3, 1), background-color 300ms; }
+    .rail-tick:hover span { width: 20px; background: #928EA0; }
+    .rail-tick[aria-current="step"] span { width: 32px; }
+    .rail-tick:focus-visible { outline: 2px solid #C6BFFF; outline-offset: 2px; border-radius: 4px; }
+
+    @keyframes cue-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+    .scroll-cue { animation: cue-bob 1.8s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      #category-menu-panel { transition: none !important; }
+      .scroll-cue { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-void-black text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <!-- Fixed Interactive 3D Spiral Staircase Stage -->
+  <div class="fixed inset-0 z-0">
+    <canvas id="spiral-webgl-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+    <div class="film-grain fixed inset-0 pointer-events-none opacity-80"></div>
+    <!-- Directional scrim: keeps the left editorial zone dark while the helix on the right shines -->
+    <div class="hidden lg:block fixed inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(7,7,9,0.92) 0%, rgba(7,7,9,0.7) 36%, rgba(7,7,9,0.05) 58%, rgba(7,7,9,0.05) 85%, rgba(7,7,9,0.6) 100%);"></div>
+    <!-- On narrow screens the card sits at the bottom, so darken from below instead -->
+    <div class="lg:hidden fixed inset-0 pointer-events-none" style="background: linear-gradient(180deg, rgba(7,7,9,0.35) 0%, rgba(7,7,9,0) 22%, rgba(7,7,9,0.15) 42%, rgba(7,7,9,0.9) 62%, rgba(7,7,9,0.96) 100%);"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="fixed top-0 left-0 right-0 z-40 pointer-events-none p-gutter-lg lg:p-page-margin flex items-center justify-between gap-gutter-md">
+    <div class="pointer-events-auto flex items-center gap-gutter-md">
+      <a href="#staircase-top" class="font-display text-title-md tracking-tight text-dark-on-surface hover:text-dark-primary transition-colors duration-state-change">
+        SHUBHAM KUMAR RAI
+      </a>
+      <span role="status" class="hidden md:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface-variant font-mono text-mono-xs uppercase">
+        <span class="w-1.5 h-1.5 rounded-full bg-dark-secondary" aria-hidden="true"></span>
+        <span>AI ENGINEER &amp; FULL-STACK · INDIA</span>
+      </span>
+    </div>
+
+    <div class="pointer-events-auto relative flex items-center gap-gutter-sm">
+      <a href="about.html" class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface-variant font-mono text-mono-xs uppercase tracking-wider transition-colors duration-state-change hover:border-dark-secondary hover:text-dark-secondary">
+        <span>ABOUT &amp; CERTS</span>
+      </a>
+      <button id="menu-toggle-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="category-menu-panel" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-mono text-mono-xs uppercase tracking-wider transition-colors duration-state-change hover:border-dark-primary hover:text-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">grid_view</span>
+        <span id="menu-active-label">BROWSE PROJECTS (20)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Browse Projects Drawer -->
+  <div id="category-menu-panel" role="dialog" aria-modal="true" aria-label="Browse all projects" inert class="is-closed fixed inset-0 z-50 bg-dark-scrim/80 flex justify-end">
+    <div class="w-full max-w-2xl h-full bg-dark-surface-container-lowest border-l border-dark-outline-variant flex flex-col">
+      <div class="p-gutter-lg border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-xs text-dark-primary uppercase">DIRECT PROJECT INDEX</span>
+          <h2 id="browse-heading" class="font-headline text-headline-md text-dark-on-surface">Browse Projects (20)</h2>
+        </div>
+        <button id="close-browse-drawer" type="button" aria-label="Close project browser" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary hover:text-dark-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Discipline filter pills -->
+      <div role="radiogroup" aria-label="Filter by discipline" class="px-gutter-lg py-gutter-md border-b border-dark-outline-variant flex flex-wrap items-center gap-gutter-xs">
+        <button type="button" role="radio" aria-checked="true" data-cat="all" class="cat-option px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant bg-dark-primary text-dark-on-primary font-mono text-mono-xs uppercase transition-colors duration-state-change">ALL (20)</button>
+        <button type="button" role="radio" aria-checked="false" data-cat="ai-ml" class="cat-option px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface font-mono text-mono-xs uppercase transition-colors duration-state-change">AI / ML (07)</button>
+        <button type="button" role="radio" aria-checked="false" data-cat="ds" class="cat-option px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface font-mono text-mono-xs uppercase transition-colors duration-state-change">DATA SCIENCE (04)</button>
+        <button type="button" role="radio" aria-checked="false" data-cat="web-dev" class="cat-option px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface font-mono text-mono-xs uppercase transition-colors duration-state-change">WEB DEV (06)</button>
+        <button type="button" role="radio" aria-checked="false" data-cat="android" class="cat-option px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface font-mono text-mono-xs uppercase transition-colors duration-state-change">ANDROID (01)</button>
+        <button type="button" role="radio" aria-checked="false" data-cat="tools" class="cat-option px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface font-mono text-mono-xs uppercase transition-colors duration-state-change">TOOLS (02)</button>
+      </div>
+
+      <div id="browse-projects-grid" class="flex-1 overflow-y-auto p-gutter-lg grid grid-cols-1 sm:grid-cols-2 gap-gutter-md content-start"></div>
+    </div>
+  </div>
+
+  <!-- Bottom telemetry & stepper -->
+  <div class="fixed bottom-0 left-0 right-0 z-30 pointer-events-none p-gutter-lg lg:p-page-margin flex items-end justify-between gap-gutter-md">
+    <div class="flex flex-col gap-gutter-xs">
+      <span id="spiral-telemetry-filter" class="hidden sm:block font-mono text-mono-xs text-dark-outline uppercase tabular-nums">DISCIPLINE: ALL · SCROLL OR ↑ ↓ KEYS</span>
+    </div>
+
+    <div class="pointer-events-auto flex items-center gap-gutter-sm">
+      <span id="step-counter" class="font-mono text-mono-xs text-dark-on-surface uppercase tabular-nums mr-gutter-xs" aria-live="polite">STEP 01 / 20</span>
+      <button id="step-prev-btn" type="button" aria-label="Previous project" class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface transition-colors duration-state-change hover:border-dark-primary hover:text-dark-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span>
+      </button>
+      <button id="step-next-btn" type="button" aria-label="Next project" class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface transition-colors duration-state-change hover:border-dark-primary hover:text-dark-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_downward</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Progress rail: one tick per project -->
+  <nav id="progress-rail" aria-label="Projects" class="hidden sm:flex fixed right-gutter-md lg:right-gutter-lg top-1/2 -translate-y-1/2 z-30 flex-col items-end"></nav>
+
+  <!-- Left editorial zone: intro panel, then the active step card, in the same spot -->
+  <div class="fixed inset-y-0 left-0 z-20 pointer-events-none grid items-end lg:items-center px-gutter-lg lg:px-page-margin pb-24 lg:pb-0 w-full lg:w-1/2">
+    <section id="intro-panel" aria-labelledby="intro-heading" class="stage-panel pointer-events-auto flex flex-col gap-gutter-md w-full min-w-0" style="grid-area:1/1">
+      <span class="self-start px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-secondary uppercase tabular-nums">PORTFOLIO · <span id="intro-count">20</span> PROJECTS</span>
+      <h1 id="intro-heading" class="font-display text-display-xl-mobile md:text-display-lg text-dark-on-surface break-words">Shubham Kumar Rai</h1>
+      <p class="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">
+        AI engineer and full-stack developer building LLM apps, RAG pipelines, multi-agent systems and real-time web apps.
+      </p>
+      <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
+        <button id="intro-start" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-dark-primary-container hover:text-dark-on-primary-container">
+          <span>Start the climb</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">south</span>
+        </button>
+        <button id="intro-browse" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-label text-label-lg transition-colors duration-state-change hover:border-dark-secondary hover:text-dark-secondary">
+          <span>Browse all</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">grid_view</span>
+        </button>
+      </div>
+      <span class="scroll-cue inline-flex items-center gap-gutter-xs font-mono text-mono-xs text-dark-outline uppercase pt-gutter-md" aria-hidden="true">
+        <span class="material-symbols-outlined text-body-md">keyboard_double_arrow_down</span> SCROLL TO CLIMB
+      </span>
+    </section>
+
+    <div id="step-card-wrap" class="stage-panel is-hidden w-full min-w-0" style="grid-area:1/1" inert>
+    <div id="active-step-card" class="pointer-events-auto flex flex-col gap-gutter-md w-full min-w-0">
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <span id="step-badge" class="px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-secondary uppercase tabular-nums">STEP 01 · AI / ML</span>
+        <span id="step-year" class="font-mono text-mono-xs text-dark-outline uppercase tabular-nums">FLAGSHIP</span>
+      </div>
+
+      <h2 id="step-title" class="w-full font-display text-display-xl-mobile md:text-display-lg text-dark-on-surface break-words">IndianLawAI</h2>
+
+      <p id="step-desc" class="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">
+        ChatGPT-like assistant for Indian law powered by RAG pipelines, ChromaDB embeddings, and citation-grounded statutory retrieval.
+      </p>
+
+      <span id="step-stack" class="font-mono text-mono-xs text-dark-primary uppercase tabular-nums">PYTHON · RAG · CHROMADB · LLMS</span>
+
+      <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
+        <a id="step-repo-link" href="project.html?id=IndianLawAI" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-dark-primary-container hover:text-dark-on-primary-container">
+          <span id="step-repo-label">Read Case Study</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span>
+        </a>
+        <button id="step-jump-next" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-label text-label-lg transition-colors duration-state-change hover:border-dark-secondary hover:text-dark-secondary">
+          <span>Next Step</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">south</span>
+        </button>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- Scroll track: an intro screen, then one snap screen per project, drives the 3D helix -->
+  <main id="staircase-top" class="relative z-10 w-full pointer-events-none">
+    <div id="spiral-scroll-track" class="w-full"></div>
+  </main>
+
+  <script>
+    (function () {
+      var allProjects = window.PROJECTS;
+      function projectHref(p) { return p.url; }
+
+      var filteredProjects = allProjects.slice();
+      var activeStepIdx = -1;
+
+      var $ = function (id) { return document.getElementById(id); };
+      var trackEl = $("spiral-scroll-track");
+      var stepBadgeEl = $("step-badge"), stepYearEl = $("step-year"), stepTitleEl = $("step-title");
+      var stepDescEl = $("step-desc"), stepStackEl = $("step-stack"), stepRepoLinkEl = $("step-repo-link");
+      var stepRepoLabelEl = $("step-repo-label"), stepCounterEl = $("step-counter");
+      var filterTelemetryEl = $("spiral-telemetry-filter");
+      var introPanelEl = $("intro-panel"), stepCardWrapEl = $("step-card-wrap"), stepCardEl = $("active-step-card");
+      var railEl = $("progress-rail");
+      var isIntro = true;
+      var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var menuToggleBtn = $("menu-toggle-btn"), menuPanel = $("category-menu-panel");
+      var closeDrawerBtn = $("close-browse-drawer"), browseGridEl = $("browse-projects-grid");
+      var browseHeadingEl = $("browse-heading"), menuActiveLabel = $("menu-active-label");
+      var catOptions = document.querySelectorAll(".cat-option");
+
+      var escapeHtml = window.escapeHtml;
+
+      // ---- Browse drawer ----
+      function renderBrowseGrid() {
+        browseGridEl.innerHTML = filteredProjects.map(function (p, i) {
+          var num = String(i + 1).padStart(2, "0");
+          return (
+            '<div class="p-gutter-md rounded-md border border-dark-outline-variant bg-void-black flex flex-col justify-between gap-gutter-sm hover:border-dark-primary transition-colors duration-state-change">' +
+              '<div class="flex flex-col gap-gutter-xs">' +
+                '<div class="flex items-center justify-between gap-gutter-xs">' +
+                  '<span class="font-mono text-mono-xs text-dark-secondary uppercase">STEP ' + num + ' · ' + escapeHtml(p.catLabel) + '</span>' +
+                  '<span class="font-mono text-mono-xs text-dark-outline uppercase">' + escapeHtml(p.year) + '</span>' +
+                '</div>' +
+                '<h3 class="font-title text-title-md text-dark-on-surface">' + escapeHtml(p.title) + '</h3>' +
+                '<p class="font-body text-body-md text-dark-on-surface-variant">' + escapeHtml(p.desc) + '</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-gutter-sm pt-gutter-xs">' +
+                '<button type="button" data-jump-step="' + i + '" class="jump-step-btn px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant text-dark-on-surface font-mono text-mono-xs uppercase hover:border-dark-secondary hover:text-dark-secondary transition-colors duration-state-change">Jump to Step</button>' +
+                '<a href="' + projectHref(p) + '" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-mono text-mono-xs uppercase hover:bg-dark-primary-container transition-colors duration-state-change">' + (p.caseStudy ? "Case Study" : "Open") + '</a>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      browseGridEl.addEventListener("click", function (e) {
+        var btn = e.target.closest(".jump-step-btn");
+        if (!btn) return;
+        toggleMenu(false);
+        scrollToStep(parseInt(btn.getAttribute("data-jump-step"), 10));
+      });
+
+      function toggleMenu(forceState) {
+        var isOpen = menuPanel.classList.contains("is-open");
+        var next = typeof forceState === "boolean" ? forceState : !isOpen;
+        if (next === isOpen) return;
+        if (next) renderBrowseGrid();
+        menuPanel.classList.toggle("is-open", next);
+        menuPanel.classList.toggle("is-closed", !next);
+        menuPanel.inert = !next;
+        menuToggleBtn.setAttribute("aria-expanded", String(next));
+        document.body.style.overflow = next ? "hidden" : "";
+        if (next) closeDrawerBtn.focus(); else menuToggleBtn.focus();
+      }
+
+      menuToggleBtn.addEventListener("click", function (e) { e.stopPropagation(); toggleMenu(); });
+      closeDrawerBtn.addEventListener("click", function () { toggleMenu(false); });
+      menuPanel.addEventListener("click", function (e) { if (e.target === menuPanel) toggleMenu(false); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") toggleMenu(false); });
+
+      // ---- Active step card ----
+      function updateActiveStepUI(idx) {
+        if (!filteredProjects.length) return;
+        idx = Math.max(0, Math.min(filteredProjects.length - 1, idx));
+        if (idx === activeStepIdx) return;
+        activeStepIdx = idx;
+        var p = filteredProjects[idx];
+        var num = String(idx + 1).padStart(2, "0");
+        var total = String(filteredProjects.length).padStart(2, "0");
+
+        stepBadgeEl.textContent = "STEP " + num + " · " + p.catLabel;
+        stepYearEl.textContent = p.year;
+        stepTitleEl.textContent = p.title;
+        stepDescEl.textContent = p.desc;
+        stepStackEl.textContent = p.stack;
+        stepRepoLinkEl.href = projectHref(p);
+        stepRepoLabelEl.textContent = p.caseStudy ? "Read Case Study" : "Inspect Project";
+        if (!isIntro) stepCounterEl.textContent = "STEP " + num + " / " + total;
+
+        // Each project arrives like a new slide.
+        if (!isIntro) {
+          stepCardEl.classList.add("is-entering");
+          void stepCardEl.offsetWidth;
+          stepCardEl.classList.remove("is-entering");
+        }
+        updateRail();
+      }
+
+      // The intro screen and the project card share one spot; only one is shown.
+      function setIntro(next) {
+        if (next === isIntro) return;
+        isIntro = next;
+        introPanelEl.classList.toggle("is-hidden", next === false);
+        introPanelEl.inert = !next;
+        stepCardWrapEl.classList.toggle("is-hidden", next);
+        stepCardWrapEl.inert = next;
+        if (next) {
+          stepCounterEl.textContent = "INTRO · " + String(filteredProjects.length).padStart(2, "0") + " PROJECTS";
+        } else {
+          var forced = activeStepIdx;
+          activeStepIdx = -1;
+          updateActiveStepUI(Math.max(0, forced));
+        }
+        updateRail();
+      }
+
+      function syncToProgress(p) {
+        setIntro(p < -0.5);
+        updateActiveStepUI(Math.max(0, Math.round(p)));
+      }
+
+      // ---- Progress rail ----
+      function renderRail() {
+        railEl.innerHTML = filteredProjects.map(function (p, i) {
+          return '<button type="button" class="rail-tick" data-rail-step="' + i + '" aria-label="Step ' + (i + 1) + ': ' + escapeHtml(p.title) + '"><span></span></button>';
+        }).join("");
+        updateRail();
+      }
+
+      function updateRail() {
+        var ticks = railEl.children;
+        for (var i = 0; i < ticks.length; i++) {
+          var on = !isIntro && i === activeStepIdx;
+          var bar = ticks[i].firstElementChild;
+          if (on) {
+            ticks[i].setAttribute("aria-current", "step");
+            bar.style.background = filteredProjects[i].colorHex;
+          } else {
+            ticks[i].removeAttribute("aria-current");
+            bar.style.background = "";
+          }
+        }
+      }
+
+      railEl.addEventListener("click", function (e) {
+        var tick = e.target.closest(".rail-tick");
+        if (tick) scrollToStep(parseInt(tick.getAttribute("data-rail-step"), 10));
+      });
+
+      // ---- Scroll track: intro + one snap section per project ----
+      function rebuildScrollTrack() {
+        trackEl.innerHTML =
+          '<section data-step="intro" class="snap-section w-full" aria-label="Introduction"></section>' +
+          filteredProjects.map(function (p, i) {
+            return '<section data-step="' + i + '" class="snap-section w-full" aria-label="' + escapeHtml(p.title) + '"></section>';
+          }).join("");
+        renderRail();
+      }
+
+      function sectionHeight() {
+        var first = trackEl.firstElementChild;
+        return (first && first.offsetHeight) || window.innerHeight;
+      }
+
+      // idx < 0 goes to the intro screen.
+      function scrollToStep(idx, instant) {
+        var targetEl = idx < 0
+          ? trackEl.querySelector('[data-step="intro"]')
+          : trackEl.querySelector('[data-step="' + Math.min(filteredProjects.length - 1, idx) + '"]');
+        if (!targetEl) return;
+        window.scrollTo({ top: targetEl.offsetTop, behavior: instant ? "auto" : "smooth" });
+      }
+
+      // -1 = intro, 0..n-1 = projects. Snapped positions are whole numbers.
+      function scrollProgress() {
+        var p = window.scrollY / sectionHeight() - 1;
+        return Math.max(-1, Math.min(filteredProjects.length - 1, p));
+      }
+
+      // ---- 3D spiral staircase ----
+      function createStepPlateTexture(proj, index) {
+        var c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 256;
+        var ctx = c.getContext("2d");
+        ctx.fillStyle = "rgba(14, 14, 18, 0.92)";
+        ctx.fillRect(0, 0, 512, 256);
+        ctx.fillStyle = proj.colorHex;
+        ctx.fillRect(0, 0, 512, 8);
+        ctx.strokeStyle = "rgba(198, 191, 255, 0.35)";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(2, 2, 508, 252);
+        // Step number + project name, so the previous/next plates read as previews.
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = proj.colorHex;
+        ctx.font = "800 104px Syne, sans-serif";
+        var numStr = String(index + 1).padStart(2, "0");
+        ctx.fillText(numStr, 26, 120);
+        var numWidth = ctx.measureText(numStr).width;
+        ctx.fillStyle = "#928EA0";
+        ctx.font = "500 22px 'Spline Sans Mono', monospace";
+        ctx.fillText("/ " + String(filteredProjects.length).padStart(2, "0"), 26 + numWidth + 14, 120);
+        ctx.fillText((proj.catLabel + " · " + proj.year).toUpperCase(), 26 + numWidth + 14, 84);
+        // Title, shrunk to fit the plate width.
+        ctx.fillStyle = "#E5E1E5";
+        var titleSize = 40;
+        ctx.font = "700 " + titleSize + "px Syne, sans-serif";
+        while (ctx.measureText(proj.title).width > 460 && titleSize > 22) {
+          titleSize -= 2;
+          ctx.font = "700 " + titleSize + "px Syne, sans-serif";
+        }
+        ctx.fillText(proj.title, 28, 196);
+        ctx.fillStyle = proj.colorHex;
+        ctx.fillRect(28, 218, 64, 4);
+        var tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      var canvas = $("spiral-webgl-canvas");
+      var renderer = null, camera = null, staircaseGroup = null;
+      var stepMeshes = [], hitTargets = [];
+      // Wide spacing so the active step owns the frame and neighbours sit at its edges.
+      var stepAngle = 0.62, stepHeight = 1.15, helixRadius = 2.35;
+      var GROUP_YAW_OFFSET = -0.3;
+      var currentScrollProgress = -1;
+      var pointer = { x: 0, y: 0 };
+      var raycaster = null, mouseVec = null, hoveredStepIdx = -1;
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      window.addEventListener("pointermove", function (e) {
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        if (mouseVec) { mouseVec.x = pointer.x; mouseVec.y = pointer.y; }
+      });
+
+      function disposeObject(obj) {
+        obj.traverse(function (o) {
+          if (o.geometry) o.geometry.dispose();
+          if (o.material) {
+            if (o.material.map) o.material.map.dispose();
+            o.material.dispose();
+          }
+        });
+      }
+
+      function build3DSpiralSteps() {
+        if (!staircaseGroup) return;
+        while (staircaseGroup.children.length > 0) {
+          var child = staircaseGroup.children[0];
+          staircaseGroup.remove(child);
+          disposeObject(child);
+        }
+        stepMeshes = [];
+        hitTargets = [];
+
+        var totalSteps = filteredProjects.length;
+        var spineHeight = Math.max(10, totalSteps * stepHeight + 6);
+
+        // Glowing inner core
+        var core = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.035, 0.035, spineHeight, 16),
+          new THREE.MeshBasicMaterial({ color: 0x8D7FFF, transparent: true, opacity: 0.32 })
+        );
+        core.position.y = -spineHeight * 0.35;
+        staircaseGroup.add(core);
+
+        // Wireframe outer spine
+        var outerSpine = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.24, 0.24, spineHeight, 12, 18, true),
+          new THREE.MeshBasicMaterial({ color: 0x474555, wireframe: true, transparent: true, opacity: 0.16 })
+        );
+        outerSpine.position.y = -spineHeight * 0.35;
+        staircaseGroup.add(outerSpine);
+
+        // Helical handrail
+        if (totalSteps > 1) {
+          var railPoints = [];
+          var railSegments = totalSteps * 8;
+          for (var r = 0; r <= railSegments; r++) {
+            var t = (r / railSegments) * (totalSteps - 1);
+            var a = t * stepAngle;
+            railPoints.push(new THREE.Vector3(
+              Math.cos(-a) * (helixRadius * 1.02),
+              -t * stepHeight + 0.55,
+              Math.sin(-a) * (helixRadius * 1.02)
+            ));
+          }
+          var railMesh = new THREE.Mesh(
+            new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPoints), totalSteps * 10, 0.024, 8, false),
+            new THREE.MeshBasicMaterial({ color: 0x7BD0FF, transparent: true, opacity: 0.48 })
+          );
+          staircaseGroup.add(railMesh);
+        }
+
+        // Treads + holographic plates
+        filteredProjects.forEach(function (proj, i) {
+          var stepPivot = new THREE.Group();
+          stepPivot.position.set(0, -i * stepHeight, 0);
+          stepPivot.rotation.y = i * stepAngle;
+
+          var treadGeo = new THREE.BoxGeometry(2.1, 0.1, 0.88);
+          var treadMat = new THREE.MeshStandardMaterial({
+            color: 0x131316, roughness: 0.25, metalness: 0.85,
+            emissive: proj.color, emissiveIntensity: i === 0 ? 0.32 : 0.06
+          });
+          var tread = new THREE.Mesh(treadGeo, treadMat);
+          tread.position.set(helixRadius * 0.58, 0, 0);
+          tread.userData = { stepIndex: i };
+          stepPivot.add(tread);
+          hitTargets.push(tread);
+
+          var lineMat = new THREE.LineBasicMaterial({ color: proj.color, transparent: true, opacity: i === 0 ? 1.0 : 0.38 });
+          var wireframe = new THREE.LineSegments(new THREE.EdgesGeometry(treadGeo), lineMat);
+          wireframe.position.copy(tread.position);
+          stepPivot.add(wireframe);
+
+          var plateMat = new THREE.MeshBasicMaterial({
+            map: createStepPlateTexture(proj, i), transparent: true,
+            opacity: i === 0 ? 0.96 : 0.45, side: THREE.DoubleSide
+          });
+          var plate = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.68), plateMat);
+          plate.position.set(helixRadius * 0.72, 0.48, 0.12);
+          plate.rotation.y = GROUP_YAW_OFFSET * -0.8; // nearly square to the camera when active
+          plate.userData = { stepIndex: i };
+          stepPivot.add(plate);
+          hitTargets.push(plate);
+
+          var post = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.015, 0.015, 0.55, 8),
+            new THREE.MeshBasicMaterial({ color: proj.color, transparent: true, opacity: 0.45 })
+          );
+          post.position.set(helixRadius * 1.02, 0.275, 0);
+          stepPivot.add(post);
+
+          staircaseGroup.add(stepPivot);
+          stepMeshes.push({ pivot: stepPivot, plate: plate, treadMat: treadMat, lineMat: lineMat, plateMat: plateMat, postMat: post.material });
+        });
+      }
+
+      function initScene() {
+        if (!window.THREE) return false;
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        var scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x070709, 0.085);
+
+        // Level camera aimed at the active step's plate height.
+        camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 1.25, 6.2);
+        camera.lookAt(0, 0.45, 0);
+
+        raycaster = new THREE.Raycaster();
+        mouseVec = new THREE.Vector2(-99, -99);
+
+        scene.add(new THREE.AmbientLight(0x474555, 1.5));
+        var violetLight = new THREE.PointLight(0xC6BFFF, 3.2, 18);
+        violetLight.position.set(2.8, 3.2, 3.8);
+        scene.add(violetLight);
+        var cyanLight = new THREE.PointLight(0x7BD0FF, 2.8, 18);
+        cyanLight.position.set(-1.5, -1.8, 3.2);
+        scene.add(cyanLight);
+
+        staircaseGroup = new THREE.Group();
+        scene.add(staircaseGroup);
+
+        // Drifting dust motes
+        var pCount = 800;
+        var pPos = new Float32Array(pCount * 3);
+        for (var k = 0; k < pCount; k++) {
+          pPos[k * 3] = (Math.random() - 0.5) * 16;
+          pPos[k * 3 + 1] = (Math.random() - 0.5) * 16;
+          pPos[k * 3 + 2] = (Math.random() - 0.5) * 12 - 1;
+        }
+        var pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+        var particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xC6BFFF, size: 0.028, transparent: true, opacity: 0.5 }));
+        scene.add(particles);
+
+        canvas.addEventListener("click", function () {
+          if (hoveredStepIdx >= 0) scrollToStep(hoveredStepIdx);
+        });
+
+        window.addEventListener("resize", function () {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        function animate() {
+          requestAnimationFrame(animate);
+
+          // The staircase always glides between steps (it is the centrepiece, so it animates
+          // even when the OS asks for reduced motion; it is just a little calmer then).
+          var target = scrollProgress();
+          currentScrollProgress += (target - currentScrollProgress) * 0.055;
+
+          var p = currentScrollProgress;
+          var t = performance.now() / 1000;
+          var idleAmp = reduceMotion ? 0.5 : 1;
+          var isNarrow = window.innerWidth < 1024;
+          // Slow idle sway + bob so the helix is never frozen.
+          var sway = Math.sin(t * 0.35) * 0.08 * idleAmp;
+          var bob = Math.sin(t * 0.6) * 0.05 * idleAmp;
+          // Desktop: helix in the right half, clear of the text. Narrow: plate centred in the upper half.
+          staircaseGroup.rotation.y = -p * stepAngle + GROUP_YAW_OFFSET + sway + pointer.x * 0.08;
+          staircaseGroup.position.y = p * stepHeight + (isNarrow ? 0.75 : 0) + bob + pointer.y * 0.06;
+          staircaseGroup.position.x = isNarrow ? -1.55 : 0.35;
+
+          // Intro: camera pulled back so the whole spiral is visible; it flies in for step 1.
+          var introT = Math.max(0, Math.min(1, -p));
+          var introEase = introT * introT * (3 - 2 * introT);
+          camera.position.set(introEase * (isNarrow ? 0 : -3), 1.35 + introEase * 2.1, 7.6 + introEase * 5.6);
+          camera.lookAt(0, 0.35 - introEase * 4.4, 0);
+          scene.fog.density = 0.085 - introEase * 0.04;
+          if (introEase > 0) staircaseGroup.position.y = (isNarrow ? 0.75 : 0) + bob + p * stepHeight * (1 - introEase);
+
+          syncToProgress(p);
+
+          raycaster.setFromCamera(mouseVec, camera);
+          var hits = raycaster.intersectObjects(hitTargets, false);
+          hoveredStepIdx = hits.length > 0 ? hits[0].object.userData.stepIndex : -1;
+          canvas.style.cursor = hoveredStepIdx >= 0 ? "pointer" : "default";
+
+          stepMeshes.forEach(function (m, idx) {
+            var dist = Math.abs(idx - p);
+            m.pivot.visible = dist < 2.4 || introEase > 0.02;
+            if (!m.pivot.visible) return;
+            // Two curves: a wide one so the previous and next steps stay readable as previews,
+            // and a sharp one that only the active step gets (it grows and steps forward).
+            var preview = Math.max(0, 1 - dist * 0.45);
+            var sp = Math.max(0, 1 - dist * 1.4);
+            var spot = sp * sp * (3 - 2 * sp);
+            var hoverBoost = idx === hoveredStepIdx && spot < 0.5 ? 0.3 : 0;
+            var teaser = introEase * 0.45; // every step glows a little in the overview
+            m.treadMat.emissiveIntensity = 0.04 + preview * 0.18 + spot * 0.3 + hoverBoost + teaser * 0.6;
+            m.lineMat.opacity = Math.min(1, 0.08 + preview * 0.6 + spot * 0.32 + hoverBoost + teaser);
+            m.plateMat.opacity = Math.min(1, 0.05 + preview * 0.7 + spot * 0.25 + hoverBoost + teaser);
+            m.postMat.opacity = 0.1 + preview * 0.25 + spot * 0.25;
+            // The active plate steps forward, grows and floats gently.
+            var s = 1 + spot * (isNarrow ? 0.12 : 0.38);
+            m.plate.scale.set(s, s, s);
+            m.plate.position.y = 0.48 + spot * 0.3 + Math.sin(t * 1.3 + idx) * 0.035 * idleAmp;
+            m.plate.position.z = 0.12 + spot * 0.5;
+          });
+
+          particles.rotation.y += reduceMotion ? 0.0004 : 0.0009;
+          renderer.render(scene, camera);
+        }
+
+        build3DSpiralSteps();
+        animate();
+        return true;
+      }
+
+      $("intro-count").textContent = String(allProjects.length);
+      rebuildScrollTrack();
+      updateActiveStepUI(0);
+      stepCounterEl.textContent = "INTRO · " + String(filteredProjects.length).padStart(2, "0") + " PROJECTS";
+
+      var has3D = false;
+      try { has3D = initScene(); } catch (err) { has3D = false; }
+
+      // index.html#step-N (e.g. "Back to Spiral" from a project page) lands on that step.
+      function stepFromHash() {
+        var m = /^#step-(\d+)$/.exec(location.hash);
+        return m ? Math.min(filteredProjects.length - 1, parseInt(m[1], 10)) : -1;
+      }
+      var startStep = stepFromHash();
+      if (startStep >= 0) {
+        scrollToStep(startStep, true);
+        currentScrollProgress = startStep;
+        syncToProgress(startStep);
+      } else {
+        syncToProgress(scrollProgress());
+        currentScrollProgress = scrollProgress();
+      }
+      window.addEventListener("hashchange", function () {
+        var s = stepFromHash();
+        if (s >= 0) scrollToStep(s);
+      });
+
+      // Without WebGL the cards still follow scrolling.
+      if (!has3D) {
+        window.addEventListener("scroll", function () {
+          syncToProgress(scrollProgress());
+        }, { passive: true });
+      }
+
+      $("intro-start").addEventListener("click", function () { scrollToStep(0); });
+      $("intro-browse").addEventListener("click", function (e) { e.stopPropagation(); toggleMenu(true); });
+
+      // Move exactly one screen (-1 = intro) from wherever the scroll currently rests.
+      function stepBy(dir) {
+        var cur = Math.round(scrollProgress());
+        scrollToStep(Math.max(-1, Math.min(filteredProjects.length - 1, cur + dir)));
+      }
+
+      // Arrow / Page keys move exactly one project (when nothing else has focus).
+      document.addEventListener("keydown", function (e) {
+        if (menuPanel.classList.contains("is-open")) return;
+        if (e.target !== document.body && e.target !== document.documentElement) return;
+        var dir = 0;
+        if (e.key === "ArrowDown" || e.key === "PageDown") dir = 1;
+        else if (e.key === "ArrowUp" || e.key === "PageUp") dir = -1;
+        if (!dir) return;
+        e.preventDefault();
+        stepBy(dir);
+      });
+
+      // Mouse wheel / trackpad: one gesture = one project. The lock holds until the
+      // gesture's momentum has died down, so a long swipe doesn't skip several steps.
+      var wheelLocked = false, wheelAcc = 0, stepAt = 0, unlockTimer = null;
+      function scheduleUnlock() {
+        clearTimeout(unlockTimer);
+        var wait = Math.max(200, 600 - (Date.now() - stepAt));
+        unlockTimer = setTimeout(function () { wheelLocked = false; wheelAcc = 0; }, wait);
+      }
+      window.addEventListener("wheel", function (e) {
+        if (menuPanel.classList.contains("is-open") || e.ctrlKey) return;
+        e.preventDefault();
+        if (wheelLocked) { scheduleUnlock(); return; }
+        wheelAcc += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+        if (Math.abs(wheelAcc) < 24) return;
+        wheelLocked = true;
+        stepAt = Date.now();
+        stepBy(wheelAcc > 0 ? 1 : -1);
+        scheduleUnlock();
+      }, { passive: false });
+
+      // Plate textures are drawn on a canvas, so redraw once the web fonts arrive.
+      if (has3D && document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(build3DSpiralSteps);
+      }
+
+      // ---- Discipline filter ----
+      var labelMap = { "all": "ALL", "ai-ml": "AI / ML", "ds": "DATA SCIENCE", "web-dev": "WEB DEV", "android": "ANDROID", "tools": "AUTOMATION / TOOLS" };
+
+      catOptions.forEach(function (opt) {
+        opt.addEventListener("click", function () {
+          var cat = opt.getAttribute("data-cat");
+          catOptions.forEach(function (o) {
+            var on = o === opt;
+            o.classList.toggle("bg-dark-primary", on);
+            o.classList.toggle("text-dark-on-primary", on);
+            o.classList.toggle("text-dark-on-surface-variant", !on);
+            o.setAttribute("aria-checked", String(on));
+          });
+
+          filteredProjects = cat === "all" ? allProjects.slice() : allProjects.filter(function (p) { return p.category === cat; });
+
+          var countStr = String(filteredProjects.length).padStart(2, "0");
+          menuActiveLabel.textContent = "BROWSE PROJECTS (" + countStr + ")";
+          browseHeadingEl.textContent = "Browse Projects (" + countStr + ")";
+          filterTelemetryEl.textContent = "DISCIPLINE: " + labelMap[cat] + " · SCROLL OR ↑ ↓ KEYS";
+
+          activeStepIdx = -1;
+          rebuildScrollTrack();
+          build3DSpiralSteps();
+          renderBrowseGrid();
+          // Land on the first project of the chosen discipline.
+          scrollToStep(0, true);
+          currentScrollProgress = 0;
+          syncToProgress(0);
+        });
+      });
+
+      // ---- Stepper buttons ----
+      $("step-prev-btn").addEventListener("click", function () { stepBy(-1); });
+      $("step-next-btn").addEventListener("click", function () { stepBy(1); });
+      $("step-jump-next").addEventListener("click", function () {
+        scrollToStep(activeStepIdx + 1 >= filteredProjects.length ? 0 : activeStepIdx + 1);
+      });
+    })();
+  </script>
+</body>
+</html>

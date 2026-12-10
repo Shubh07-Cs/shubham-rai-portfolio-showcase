@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project · Shubham Kumar Rai</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/tailwind-config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;family=Commissioner:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="assets/base.css">
+  <script src="assets/projects.js"></script>
+</head>
+<body class="bg-void-black text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <header class="fixed top-0 left-0 right-0 z-40 pointer-events-none p-gutter-lg lg:p-page-margin flex items-center justify-between gap-gutter-md">
+    <div class="pointer-events-auto flex items-center gap-gutter-md">
+      <a id="back-link" href="index.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-mono text-mono-xs uppercase transition-colors duration-state-change hover:border-dark-primary hover:text-dark-primary">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
+        <span>BACK TO SPIRAL</span>
+      </a>
+      <span id="step-pill" class="hidden sm:inline-block px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-on-surface-variant uppercase tabular-nums"></span>
+    </div>
+
+    <div class="pointer-events-auto flex items-center gap-gutter-sm">
+      <a href="about.html" class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface-variant font-mono text-mono-xs uppercase transition-colors duration-state-change hover:border-dark-secondary hover:text-dark-secondary">
+        <span>ABOUT &amp; CERTS</span>
+      </a>
+      <a id="repo-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-dark-primary text-dark-on-primary font-mono text-mono-xs uppercase transition-colors duration-state-change hover:bg-dark-primary-container hover:text-dark-on-primary-container">
+        <span>GITHUB REPO</span>
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">north_east</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="relative z-10 w-full pb-24">
+    <!-- Hero (shared by every project) -->
+    <section id="hero" class="relative w-full flex flex-col justify-end px-gutter-lg lg:px-page-margin pt-24 pb-section overflow-hidden">
+      <canvas id="case-hero-canvas" class="absolute inset-0 w-full h-full block" aria-hidden="true"></canvas>
+      <div class="film-grain absolute inset-0 pointer-events-none opacity-80"></div>
+      <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, rgba(7,7,9,0.55) 0%, rgba(7,7,9,0.18) 42%, rgba(7,7,9,0.94) 100%);"></div>
+
+      <div class="relative z-10 max-w-6xl mx-auto w-full flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <span id="cat-pill" class="px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-secondary uppercase"></span>
+          <span id="stack-pill" class="px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-on-surface-variant uppercase tabular-nums"></span>
+        </div>
+        <h1 id="title" class="font-display text-display-xl-mobile md:text-display-xl text-dark-on-surface break-words"></h1>
+        <p id="summary" class="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty"></p>
+        <div id="meta" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg pt-gutter-lg border-t border-dark-outline-variant"></div>
+        <div id="no-case-study" class="hidden flex flex-wrap items-center gap-gutter-md pt-gutter-lg border-t border-dark-outline-variant">
+          <span class="font-mono text-mono-xs text-dark-outline uppercase">Full write-up coming soon · code and README are on GitHub</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Optional long-form sections are inserted here -->
+    <div id="sections"></div>
+
+    <!-- Prev / next project -->
+    <nav aria-label="More projects" class="max-w-6xl mx-auto w-full px-gutter-lg lg:px-page-margin pt-gutter-xl border-t border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-mono text-mono-xs text-dark-outline uppercase">NEXT STEP ON SPIRAL</span>
+        <a id="next-link" href="#" class="font-headline text-headline-md text-dark-on-surface hover:text-dark-primary transition-colors duration-state-change"></a>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <a id="prev-link" href="#" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-label text-label-lg transition-colors duration-state-change hover:border-dark-secondary hover:text-dark-secondary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">west</span>
+          <span>Previous</span>
+        </a>
+        <a id="return-link" href="index.html" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-dark-primary-container hover:text-dark-on-primary-container">
+          <span>Return to Spiral</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span>
+        </a>
+      </div>
+    </nav>
+  </main>
+
+  <script>
+    (function () {
+      var esc = window.escapeHtml;
+      var list = window.PROJECTS;
+      var params = new URLSearchParams(location.search);
+      var idx = list.findIndex(function (p) { return p.id === params.get("id"); });
+      if (idx < 0) { location.replace("index.html"); return; }
+
+      var p = list[idx];
+      var cs = p.caseStudy;
+      var total = String(list.length).padStart(2, "0");
+      var num = String(idx + 1).padStart(2, "0");
+      var $ = function (id) { return document.getElementById(id); };
+
+      // ---- Hero ----
+      document.title = p.title + " · Shubham Kumar Rai";
+      var metaDesc = document.createElement("meta");
+      metaDesc.name = "description";
+      metaDesc.content = p.desc;
+      document.head.appendChild(metaDesc);
+
+      $("step-pill").textContent = "STEP " + num + " / " + total + (cs ? " — CASE STUDY" : "");
+      $("cat-pill").textContent = p.catLabel + " · " + p.year;
+      $("stack-pill").textContent = p.stack;
+      $("title").textContent = p.title;
+      $("summary").textContent = (cs && cs.summary) || p.desc;
+      $("repo-link").href = p.repo;
+      $("back-link").href = "index.html#step-" + idx;
+      $("return-link").href = "index.html#step-" + idx;
+      $("hero").classList.add(cs ? "min-h-screen" : "min-h-[80vh]");
+
+      if (cs && cs.meta) {
+        $("meta").innerHTML = cs.meta.map(function (m) {
+          return '<div class="flex flex-col gap-gutter-xs">' +
+            '<span class="font-mono text-mono-xs text-dark-outline uppercase">' + esc(m.label) + '</span>' +
+            '<span class="font-title text-title-md text-dark-on-surface">' + esc(m.value) + '</span></div>';
+        }).join("");
+        $("meta").classList.remove("hidden");
+      }
+      if (!cs) $("no-case-study").classList.remove("hidden");
+
+      // ---- Optional sections, numbered in order ----
+      var html = "";
+      var n = 0;
+      function label(text, colorClass) {
+        n += 1;
+        return '<span class="font-mono text-mono-xs ' + colorClass + ' uppercase">' + String(n).padStart(2, "0") + ' // ' + esc(text) + '</span>';
+      }
+      var SECTION = "max-w-6xl mx-auto w-full px-gutter-lg lg:px-page-margin py-section border-t border-dark-outline-variant";
+      var H2 = "font-headline text-headline-lg-mobile md:text-headline-lg text-dark-on-surface text-balance";
+
+      if (cs && cs.challenge) {
+        html += '<section class="' + SECTION + ' grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">' +
+          '<div class="lg:col-span-4 flex flex-col gap-gutter-sm">' + label("The Challenge", "text-dark-primary") +
+            '<h2 class="' + H2 + '">' + esc(cs.challenge.heading) + '</h2></div>' +
+          '<div class="lg:col-span-8 flex flex-col gap-gutter-md">' +
+            cs.challenge.paragraphs.map(function (t) {
+              return '<p class="font-body text-body-lg text-dark-on-surface-variant text-pretty">' + esc(t) + '</p>';
+            }).join("") +
+          '</div></section>';
+      }
+
+      if (cs && cs.sample) {
+        var s = cs.sample;
+        html += '<section class="' + SECTION + ' flex flex-col gap-gutter-lg">' +
+          '<div class="flex flex-col gap-gutter-xs">' + label("Sample Query & Citations", "text-dark-secondary") +
+            '<h2 class="' + H2 + '">' + esc(s.heading) + '</h2></div>' +
+          '<div class="rounded-md border border-dark-outline-variant bg-dark-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">' +
+            '<div class="flex flex-col gap-gutter-xs pb-gutter-md border-b border-dark-outline-variant">' +
+              '<span class="font-mono text-mono-xs text-dark-outline uppercase">User Query</span>' +
+              '<p class="font-title text-title-md text-dark-on-surface">“' + esc(s.query) + '”</p></div>' +
+            '<div class="flex flex-col gap-gutter-sm">' +
+              '<span class="font-mono text-mono-xs text-dark-primary uppercase">Synthesized Answer</span>' +
+              '<p class="font-body text-body-lg text-dark-on-surface-variant text-pretty">' + esc(s.answer) + '</p></div>' +
+            (s.citations && s.citations.length ?
+              '<div class="pt-gutter-md border-t border-dark-outline-variant flex flex-col gap-gutter-sm">' +
+                '<span class="font-mono text-mono-xs text-dark-outline uppercase">Retrieved Source Citations</span>' +
+                '<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm">' +
+                  s.citations.map(function (c, i) {
+                    return '<div class="p-gutter-sm rounded-sm border border-dark-outline-variant bg-void-black flex flex-col gap-gutter-xs">' +
+                      '<span class="font-mono text-mono-xs ' + (i === 0 ? "text-dark-secondary" : "text-dark-outline") + ' uppercase">[' + (i + 1) + '] ' + esc(c.source) + '</span>' +
+                      '<span class="font-body text-body-md text-dark-on-surface-variant">' + esc(c.detail) + '</span></div>';
+                  }).join("") +
+                '</div></div>' : "") +
+          '</div></section>';
+      }
+
+      if (cs && cs.lab) {
+        html += '<section class="' + SECTION + ' flex flex-col gap-gutter-lg">' +
+          '<div class="flex flex-wrap items-end justify-between gap-gutter-md">' +
+            '<div class="flex flex-col gap-gutter-xs">' + label(cs.lab.caption, "text-dark-secondary") +
+              '<h2 class="' + H2 + '">' + esc(cs.lab.heading) + '</h2></div>' +
+            '<span class="font-mono text-mono-xs text-dark-outline uppercase">Adjust parameters in real time</span></div>' +
+          '<div class="rounded-md border border-dark-outline-variant bg-dark-surface-container-lowest overflow-hidden flex flex-col">' +
+            '<div class="relative w-full h-96"><canvas id="sandbox-canvas" class="w-full h-full block" aria-label="Animated 3D shape that reacts to the sliders below"></canvas></div>' +
+            '<div class="p-gutter-lg border-t border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-lg">' +
+              slider("sb-turbulence", "Turbulence", 0.2, 2.0, 0.05, 1.0, "accent-dark-primary") +
+              slider("sb-freq", "Frequency", 1.0, 5.5, 0.1, 2.6, "accent-dark-secondary") +
+              slider("sb-rim", "Rim Intensity", 0.5, 2.5, 0.1, 1.5, "accent-dark-tertiary") +
+            '</div></div></section>';
+      }
+
+      if (cs && cs.metrics) {
+        var tones = ["text-dark-primary", "text-dark-secondary", "text-dark-tertiary"];
+        html += '<section class="' + SECTION + '"><div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">' +
+          cs.metrics.map(function (m, i) {
+            return '<div class="p-gutter-lg rounded-md border border-dark-outline-variant bg-dark-surface-container-lowest flex flex-col gap-gutter-xs">' +
+              '<span class="font-mono text-mono-xs text-dark-outline uppercase">' + esc(m.label) + '</span>' +
+              '<span class="font-display text-display-lg-mobile md:text-display-lg ' + tones[i % 3] + ' tabular-nums">' + esc(m.value) + '</span>' +
+              '<span class="font-body text-body-md text-dark-on-surface-variant">' + esc(m.note) + '</span></div>';
+          }).join("") +
+          '</div></section>';
+      }
+
+      $("sections").innerHTML = html;
+
+      function slider(id, text, min, max, step, value, accent) {
+        return '<label class="flex items-center gap-gutter-sm font-mono text-mono-xs text-dark-on-surface-variant uppercase">' +
+          '<span>' + esc(text) + '</span>' +
+          '<input id="' + id + '" type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + value + '" class="w-28 ' + accent + ' cursor-pointer"></label>';
+      }
+
+      // ---- Prev / next ----
+      var next = list[(idx + 1) % list.length];
+      var prev = list[(idx - 1 + list.length) % list.length];
+      $("next-link").textContent = String(((idx + 1) % list.length) + 1).padStart(2, "0") + " // " + next.title;
+      $("next-link").href = next.url;
+      $("prev-link").href = prev.url;
+
+      // ---- Shader stages (hero for every project, sandbox only with caseStudy.lab) ----
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var pointer = { x: 0, y: 0 };
+      window.addEventListener("pointermove", function (e) {
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      });
+
+      var vert = [
+        "uniform float uTime;", "uniform float uTurb;", "uniform float uFreq;",
+        "varying vec3 vNormal;", "varying vec3 vViewPos;", "varying float vWave;",
+        "void main() {",
+        "  vec3 p = position;",
+        "  float w = sin(p.x * uFreq + uTime * 0.9) * cos(p.y * uFreq - uTime * 0.7) * sin(p.z * uFreq + uTime * 0.5);",
+        "  p += normal * (w * 0.28 * uTurb);",
+        "  vWave = w;",
+        "  vec4 mv = modelViewMatrix * vec4(p, 1.0);",
+        "  vViewPos = -mv.xyz;",
+        "  vNormal = normalize(normalMatrix * normal);",
+        "  gl_Position = projectionMatrix * mv;",
+        "}"
+      ].join("\n");
+
+      // Rim blends violet with the project's own accent colour.
+      var frag = [
+        "uniform float uRim;", "uniform vec2 uPointer;", "uniform vec3 uTint;",
+        "varying vec3 vNormal;", "varying vec3 vViewPos;", "varying float vWave;",
+        "void main() {",
+        "  vec3 n = normalize(vNormal);",
+        "  vec3 v = normalize(vViewPos);",
+        "  float fresnel = pow(1.0 - max(dot(v, n), 0.0), 2.4);",
+        "  vec3 c1 = vec3(0.77, 0.75, 1.0);",
+        "  vec3 rimCol = mix(c1, uTint, clamp(n.x * 0.5 + 0.5 + uPointer.x * 0.3, 0.0, 1.0));",
+        "  vec3 col = vec3(0.03, 0.03, 0.05) + rimCol * fresnel * uRim + rimCol * max(vWave, 0.0) * 0.16;",
+        "  gl_FragColor = vec4(col, 1.0);",
+        "}"
+      ].join("\n");
+
+      function createShaderStage(canvasEl, turb, freq, rim) {
+        if (!window.THREE || !canvasEl) return null;
+        try {
+          var renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, alpha: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          var scene = new THREE.Scene();
+          var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+          camera.position.set(0, 0, 3.8);
+
+          function resize() {
+            var w = canvasEl.clientWidth || window.innerWidth;
+            var h = canvasEl.clientHeight || window.innerHeight;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+          }
+          resize();
+          // Track the canvas itself: its box can change after load (late CSS, fonts), not only on window resize.
+          if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvasEl);
+          else window.addEventListener("resize", resize);
+
+          var uniforms = {
+            uTime: { value: 0 }, uTurb: { value: turb }, uFreq: { value: freq }, uRim: { value: rim },
+            uPointer: { value: new THREE.Vector2(0, 0) },
+            uTint: { value: new THREE.Color(p.colorHex) }
+          };
+          var mesh = new THREE.Mesh(
+            new THREE.IcosahedronGeometry(1.15, 32),
+            new THREE.ShaderMaterial({ uniforms: uniforms, vertexShader: vert, fragmentShader: frag })
+          );
+          scene.add(mesh);
+
+          var visible = true;
+          if ("IntersectionObserver" in window) {
+            new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }).observe(canvasEl);
+          }
+
+          var clock = new THREE.Clock();
+          var target = new THREE.Vector2();
+          (function loop() {
+            requestAnimationFrame(loop);
+            if (!visible) return;
+            var t = reduceMotion ? 0 : clock.getElapsedTime();
+            uniforms.uTime.value = t;
+            uniforms.uPointer.value.lerp(target.set(pointer.x, pointer.y), 0.06);
+            mesh.rotation.y = t * 0.2 + pointer.x * 0.35;
+            mesh.rotation.x = t * 0.12 + pointer.y * 0.25;
+            renderer.render(scene, camera);
+          })();
+          return uniforms;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      createShaderStage($("case-hero-canvas"), 0.85, 2.4, 1.45);
+      var sb = createShaderStage($("sandbox-canvas"), 1.0, 2.6, 1.5);
+      [["sb-turbulence", "uTurb"], ["sb-freq", "uFreq"], ["sb-rim", "uRim"]].forEach(function (pair) {
+        var input = $(pair[0]);
+        if (input) input.addEventListener("input", function () { if (sb) sb[pair[1]].value = parseFloat(input.value); });
+      });
+    })();
+  </script>
+</body>
+</html>
