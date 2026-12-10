@@ -28,9 +28,10 @@
       transform: scale(1) translateY(0);
       pointer-events: auto;
     }
-    /* One project per screen: each scroll gesture snaps to the next section. */
-    html { scroll-snap-type: y mandatory; }
-    .snap-section { height: 100vh; height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; }
+    /* One step = 70% of a screen of scrolling, so a normal scroll flows through several.
+       The spacer lets the last project scroll up to its resting spot. */
+    .snap-section { height: 70vh; height: 70svh; }
+    #spiral-scroll-track::after { content: ""; display: block; height: 30vh; height: 30svh; }
 
     /* Intro panel and project card share the same spot and swap. */
     .stage-panel { transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1), transform 420ms cubic-bezier(0.16, 1, 0.3, 1); }
@@ -195,7 +196,7 @@
     </div>
   </div>
 
-  <!-- Scroll track: an intro screen, then one snap screen per project, drives the 3D helix -->
+  <!-- Scroll track: an intro section, then one section per project, drives the 3D helix -->
   <main id="staircase-top" class="relative z-10 w-full pointer-events-none">
     <div id="spiral-scroll-track" class="w-full"></div>
   </main>
@@ -373,8 +374,11 @@
           ? trackEl.querySelector('[data-step="intro"]')
           : trackEl.querySelector('[data-step="' + Math.min(filteredProjects.length - 1, idx) + '"]');
         if (!targetEl) return;
+        // Mark our own scrolls so the settle logic doesn't second-guess them.
+        if (Math.abs(targetEl.offsetTop - window.scrollY) > 2) programmaticScroll = true;
         window.scrollTo({ top: targetEl.offsetTop, behavior: instant ? "auto" : "smooth" });
       }
+      var programmaticScroll = false;
 
       // -1 = intro, 0..n-1 = projects. Snapped positions are whole numbers.
       function scrollProgress() {
@@ -715,25 +719,49 @@
         stepBy(dir);
       });
 
-      // Mouse wheel / trackpad: one gesture = one project. The lock holds until the
-      // gesture's momentum has died down, so a long swipe doesn't skip several steps.
-      var wheelLocked = false, wheelAcc = 0, stepAt = 0, unlockTimer = null;
-      function scheduleUnlock() {
-        clearTimeout(unlockTimer);
-        var wait = Math.max(200, 600 - (Date.now() - stepAt));
-        unlockTimer = setTimeout(function () { wheelLocked = false; wheelAcc = 0; }, wait);
+      // ---- Free-flow scrolling that settles on a step ----
+      // Wheel, trackpad and touch scroll natively, so a long scroll glides through several
+      // steps. Once scrolling stops, it eases onto the nearest step, leaning in the
+      // direction you were going so even a small nudge moves on.
+      var lastScrollY = window.scrollY, scrollDir = 0;
+      window.addEventListener("scroll", function () {
+        var y = window.scrollY;
+        if (y !== lastScrollY) scrollDir = y > lastScrollY ? 1 : -1;
+        lastScrollY = y;
+      }, { passive: true });
+
+      // A fresh user gesture takes over from any scroll we started.
+      ["wheel", "touchstart"].forEach(function (evt) {
+        window.addEventListener(evt, function () { programmaticScroll = false; }, { passive: true });
+      });
+
+      function settleOnStep() {
+        if (programmaticScroll) { programmaticScroll = false; return; }
+        if (menuPanel.classList.contains("is-open")) return;
+        var h = sectionHeight();
+        var pos = window.scrollY / h;               // 0 = intro, 1 = step 1, ...
+        var base = Math.floor(pos), frac = pos - base;
+        var targetIdx;
+        if (scrollDir > 0) targetIdx = frac > 0.15 ? base + 1 : base;
+        else if (scrollDir < 0) targetIdx = frac < 0.85 ? base : base + 1;
+        else targetIdx = Math.round(pos);
+        targetIdx = Math.max(0, Math.min(filteredProjects.length, targetIdx));
+        var targetY = targetIdx * h;
+        if (Math.abs(targetY - window.scrollY) > 4) {
+          programmaticScroll = true;
+          window.scrollTo({ top: targetY, behavior: "smooth" });
+        }
       }
-      window.addEventListener("wheel", function (e) {
-        if (menuPanel.classList.contains("is-open") || e.ctrlKey) return;
-        e.preventDefault();
-        if (wheelLocked) { scheduleUnlock(); return; }
-        wheelAcc += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-        if (Math.abs(wheelAcc) < 24) return;
-        wheelLocked = true;
-        stepAt = Date.now();
-        stepBy(wheelAcc > 0 ? 1 : -1);
-        scheduleUnlock();
-      }, { passive: false });
+
+      if ("onscrollend" in window) {
+        window.addEventListener("scrollend", settleOnStep);
+      } else {
+        var settleTimer = null;
+        window.addEventListener("scroll", function () {
+          clearTimeout(settleTimer);
+          settleTimer = setTimeout(settleOnStep, 160);
+        }, { passive: true });
+      }
 
       // Plate textures are drawn on a canvas, so redraw once the web fonts arrive.
       if (has3D && document.fonts && document.fonts.ready) {
