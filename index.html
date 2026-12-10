@@ -53,6 +53,21 @@
     .rail-tick[aria-current="step"] span { width: 32px; }
     .rail-tick:focus-visible { outline: 2px solid #C6BFFF; outline-offset: 2px; border-radius: 4px; }
 
+    /* Lap badge */
+    #lap-flash { position: fixed; z-index: 25; pointer-events: none; top: 15%; right: 9%; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; opacity: 0; }
+    #lap-flash-num { font-family: Syne, sans-serif; font-weight: 800; font-size: clamp(56px, 8vw, 128px); line-height: 0.9; letter-spacing: -0.03em; text-shadow: 0 0 36px currentColor; }
+    #lap-flash .lap-flash-sub { font-family: 'Spline Sans Mono', monospace; font-size: 12px; letter-spacing: 0.22em; color: #E5E1E5; }
+    #lap-flash.is-flashing { animation: lap-flash 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes lap-flash {
+      0% { opacity: 0; transform: translateY(28px) scale(0.94); }
+      14% { opacity: 1; transform: none; }
+      72% { opacity: 1; transform: none; }
+      100% { opacity: 0; transform: translateY(-16px); }
+    }
+    @media (max-width: 1023px) {
+      #lap-flash { top: 11%; left: 0; right: 0; align-items: center; }
+    }
+
     @keyframes cue-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
     .scroll-cue { animation: cue-bob 1.8s ease-in-out infinite; }
 
@@ -140,6 +155,13 @@
       </button>
     </div>
   </div>
+
+  <!-- Lap badge: flashes when the staircase loops back to project 1 -->
+  <div id="lap-flash" aria-hidden="true">
+    <span id="lap-flash-num">LAP 02</span>
+    <span class="lap-flash-sub">↻ BACK TO 01</span>
+  </div>
+  <span id="lap-live" class="sr-only" aria-live="polite"></span>
 
   <!-- Progress rail: one tick per project -->
   <nav id="progress-rail" aria-label="Projects" class="hidden sm:flex fixed right-gutter-md lg:right-gutter-lg top-1/2 -translate-y-1/2 z-30 flex-col items-end"></nav>
@@ -274,12 +296,48 @@
       menuPanel.addEventListener("click", function (e) { if (e.target === menuPanel) toggleMenu(false); });
       document.addEventListener("keydown", function (e) { if (e.key === "Escape") toggleMenu(false); });
 
+      // ---- Infinite loop: after the last project comes project 1 again ----
+      // The track ends with a few clone sections of projects 1-3. When scrolling settles on a
+      // clone, the page jumps back by one full lap while the 3D moves by the same amount, so
+      // nothing on screen changes. Each lap shifts the scene colour so visitors can tell.
+      var CLONES_AFTER = 3, CLONES_BEFORE = 2;
+      var LAP_COLORS = ["#8D7FFF", "#7BD0FF", "#FFB876"]; // violet, cyan, amber
+      var lap = 1;        // changes only at the invisible jump
+      var shownLap = 1;   // lap the counter currently shows
+      var lapFlashEl = $("lap-flash"), lapFlashNumEl = $("lap-flash-num"), lapLiveEl = $("lap-live");
+
+      function count() { return filteredProjects.length; }
+      function loopOn() { return filteredProjects.length >= 3; }
+      function wrapIdx(i) { var n = count(); return ((i % n) + n) % n; }
+      function lapColor(l) { return LAP_COLORS[(Math.max(1, l) - 1) % LAP_COLORS.length]; }
+
+      // The lap the visitor is in at progress p: crossing from the last project into the
+      // clones of project 1 already counts as the next lap, and in lap 2+ the spot above
+      // project 1 is the previous lap's last project.
+      function displayLapAt(p) {
+        var n = count();
+        return lap + (loopOn() && p > n - 0.5 ? 1 : 0) - (lap > 1 && p < -0.5 ? 1 : 0);
+      }
+
+      function flashLap(l) {
+        lapFlashNumEl.textContent = "LAP " + String(l).padStart(2, "0");
+        lapFlashEl.style.color = lapColor(l);
+        lapFlashEl.classList.remove("is-flashing");
+        void lapFlashEl.offsetWidth;
+        lapFlashEl.classList.add("is-flashing");
+        lapLiveEl.textContent = "Lap " + l + ": back to project 1.";
+      }
+
       // ---- Active step card ----
-      function updateActiveStepUI(idx) {
+      function updateActiveStepUI(idx, dl) {
         if (!filteredProjects.length) return;
+        dl = dl || 1;
         idx = Math.max(0, Math.min(filteredProjects.length - 1, idx));
-        if (idx === activeStepIdx) return;
+        if (idx === activeStepIdx && dl === shownLap) return;
+        var idxChanged = idx !== activeStepIdx;
+        if (dl > shownLap) flashLap(dl);
         activeStepIdx = idx;
+        shownLap = dl;
         var p = filteredProjects[idx];
         var num = String(idx + 1).padStart(2, "0");
         var total = String(filteredProjects.length).padStart(2, "0");
@@ -291,10 +349,13 @@
         stepStackEl.textContent = p.stack;
         stepRepoLinkEl.href = projectHref(p);
         stepRepoLabelEl.textContent = p.caseStudy ? "Read Case Study" : "Inspect Project";
-        if (!isIntro) stepCounterEl.textContent = "STEP " + num + " / " + total;
+        if (!isIntro) {
+          stepCounterEl.textContent = (dl > 1 ? "LAP " + dl + " · " : "") + "STEP " + num + " / " + total;
+          stepCounterEl.style.color = dl > 1 ? lapColor(dl) : "";
+        }
 
         // Each project arrives like a new slide.
-        if (!isIntro) {
+        if (!isIntro && idxChanged) {
           stepCardEl.classList.add("is-entering");
           void stepCardEl.offsetWidth;
           stepCardEl.classList.remove("is-entering");
@@ -312,17 +373,19 @@
         stepCardWrapEl.inert = next;
         if (next) {
           stepCounterEl.textContent = "INTRO · " + String(filteredProjects.length).padStart(2, "0") + " PROJECTS";
+          stepCounterEl.style.color = "";
         } else {
           var forced = activeStepIdx;
           activeStepIdx = -1;
-          updateActiveStepUI(Math.max(0, forced));
+          updateActiveStepUI(Math.max(0, forced), shownLap);
         }
         updateRail();
       }
 
       function syncToProgress(p) {
-        setIntro(p < -0.5);
-        updateActiveStepUI(Math.max(0, Math.round(p)));
+        var intro = lap === 1 && p < -0.5;
+        setIntro(intro);
+        updateActiveStepUI(intro ? 0 : wrapIdx(Math.round(p)), displayLapAt(p));
       }
 
       // ---- Progress rail ----
@@ -353,13 +416,19 @@
         if (tick) scrollToStep(parseInt(tick.getAttribute("data-rail-step"), 10));
       });
 
-      // ---- Scroll track: intro + one snap section per project ----
+      // ---- Scroll track: intro + one section per project + loop clones ----
       function rebuildScrollTrack() {
+        var clones = "";
+        if (loopOn()) {
+          for (var c = 0; c < CLONES_AFTER; c++) {
+            clones += '<section data-clone="' + c + '" class="snap-section w-full" aria-hidden="true"></section>';
+          }
+        }
         trackEl.innerHTML =
           '<section data-step="intro" class="snap-section w-full" aria-label="Introduction"></section>' +
           filteredProjects.map(function (p, i) {
             return '<section data-step="' + i + '" class="snap-section w-full" aria-label="' + escapeHtml(p.title) + '"></section>';
-          }).join("");
+          }).join("") + clones;
         renderRail();
       }
 
@@ -368,22 +437,26 @@
         return (first && first.offsetHeight) || window.innerHeight;
       }
 
+      function maxProgress() { return count() - 1 + (loopOn() ? CLONES_AFTER : 0); }
+
+      // pos: 0 = intro, k + 1 = project k, beyond the last project = loop clones.
+      var programmaticScroll = false;
+      function scrollToPos(pos, instant) {
+        var top = Math.max(0, Math.min(maxProgress() + 1, pos)) * sectionHeight();
+        // Mark our own scrolls so the settle logic doesn't second-guess them.
+        if (Math.abs(top - window.scrollY) > 2) programmaticScroll = true;
+        window.scrollTo({ top: top, behavior: instant ? "instant" : "smooth" });
+      }
+
       // idx < 0 goes to the intro screen.
       function scrollToStep(idx, instant) {
-        var targetEl = idx < 0
-          ? trackEl.querySelector('[data-step="intro"]')
-          : trackEl.querySelector('[data-step="' + Math.min(filteredProjects.length - 1, idx) + '"]');
-        if (!targetEl) return;
-        // Mark our own scrolls so the settle logic doesn't second-guess them.
-        if (Math.abs(targetEl.offsetTop - window.scrollY) > 2) programmaticScroll = true;
-        window.scrollTo({ top: targetEl.offsetTop, behavior: instant ? "auto" : "smooth" });
+        scrollToPos(idx < 0 ? 0 : Math.min(count() - 1, idx) + 1, instant);
       }
-      var programmaticScroll = false;
 
-      // -1 = intro, 0..n-1 = projects. Snapped positions are whole numbers.
+      // -1 = intro, 0..n-1 = projects, n.. = clones. Settled positions are whole numbers.
       function scrollProgress() {
         var p = window.scrollY / sectionHeight() - 1;
-        return Math.max(-1, Math.min(filteredProjects.length - 1, p));
+        return Math.max(-1, Math.min(maxProgress(), p));
       }
 
       // ---- 3D spiral staircase ----
@@ -426,16 +499,54 @@
         return tex;
       }
 
+      function createCheckerTexture() {
+        var c = document.createElement("canvas");
+        c.width = 128;
+        c.height = 32;
+        var ctx = c.getContext("2d");
+        for (var x = 0; x < 8; x++) {
+          for (var y = 0; y < 2; y++) {
+            ctx.fillStyle = (x + y) % 2 ? "#0b0b0e" : "#f2f2f5";
+            ctx.fillRect(x * 16, y * 16, 16, 16);
+          }
+        }
+        var tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      // Soft round glow (white centre fading out); tinted by the material colour.
+      function createGlowTexture() {
+        var c = document.createElement("canvas");
+        c.width = c.height = 64;
+        var ctx = c.getContext("2d");
+        var g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, "rgba(255,255,255,1)");
+        g.addColorStop(0.45, "rgba(255,255,255,0.45)");
+        g.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 64, 64);
+        var tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
       var canvas = $("spiral-webgl-canvas");
       var renderer = null, camera = null, staircaseGroup = null;
-      var stepMeshes = [], hitTargets = [];
+      var stepMeshes = [], hitTargets = [], tintMats = [];
       // Wide spacing so the active step owns the frame and neighbours sit at its edges.
-      var stepAngle = 0.62, stepHeight = 1.15, helixRadius = 2.35;
+      // Negative angle: the spiral winds so the road drops towards the viewer on the right,
+      // which keeps the road surface (and the car on it) seen from above rather than underneath.
+      var stepAngle = -0.62, stepHeight = 1.15, helixRadius = 2.35;
       var GROUP_YAW_OFFSET = -0.3;
+      // The race track: a ribbon road spiralling down just outside the steps.
+      var RAMP_R = helixRadius * 1.2, RAMP_W = 0.38, RAMP_Y = -0.04;
+      var CAR_LEAD = 0.4; // parks just down-road of the active step, right of the next preview
       var currentScrollProgress = -1;
       var pointer = { x: 0, y: 0 };
-      var raycaster = null, mouseVec = null, hoveredStepIdx = -1;
+      var raycaster = null, mouseVec = null, hoveredV = null;
       var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var lapCol = null, lapTarget = null, car = null;
 
       window.addEventListener("pointermove", function (e) {
         pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -453,8 +564,50 @@
         });
       }
 
+      // Virtual step range: real steps 0..n-1 plus loop clones on either side.
+      function vRange() {
+        return loopOn() ? [-CLONES_BEFORE, count() - 1 + CLONES_AFTER] : [0, count() - 1];
+      }
+
+      // Centre of the road at virtual step v (staircase-local coordinates).
+      function rampPoint(v, out) {
+        var a = v * stepAngle;
+        return out.set(Math.cos(a) * RAMP_R, -v * stepHeight + RAMP_Y, -Math.sin(a) * RAMP_R);
+      }
+
+      function ribbonGeometry(v0, v1, width, lift, segs) {
+        var pos = [], uv = [], idx = [], c = new THREE.Vector3();
+        for (var i = 0; i <= segs; i++) {
+          var f = i / segs, v = v0 + (v1 - v0) * f, a = v * stepAngle;
+          rampPoint(v, c);
+          var dx = Math.cos(a), dz = -Math.sin(a);
+          pos.push(c.x - dx * width / 2, c.y + lift, c.z - dz * width / 2,
+                   c.x + dx * width / 2, c.y + lift, c.z + dz * width / 2);
+          uv.push(0, f, 1, f);
+          if (i < segs) { var b = i * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+        }
+        var g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+        g.setIndex(idx);
+        g.computeVertexNormals();
+        return g;
+      }
+
+      function roadLine(v0, v1, offset, segs, material) {
+        var pts = [], c = new THREE.Vector3();
+        for (var i = 0; i <= segs; i++) {
+          var v = v0 + (v1 - v0) * i / segs, a = v * stepAngle;
+          rampPoint(v, c);
+          pts.push(new THREE.Vector3(c.x + Math.cos(a) * offset, c.y + 0.008, c.z - Math.sin(a) * offset));
+        }
+        return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), material);
+      }
+
       function build3DSpiralSteps() {
         if (!staircaseGroup) return;
+        // The car and its trail live on across rebuilds.
+        if (car) { staircaseGroup.remove(car.group); staircaseGroup.remove(car.trail); }
         while (staircaseGroup.children.length > 0) {
           var child = staircaseGroup.children[0];
           staircaseGroup.remove(child);
@@ -462,76 +615,90 @@
         }
         stepMeshes = [];
         hitTargets = [];
+        tintMats = [];
 
-        var totalSteps = filteredProjects.length;
-        var spineHeight = Math.max(10, totalSteps * stepHeight + 6);
+        var vr = vRange();
+        var spineTop = -vr[0] * stepHeight + 4, spineBottom = -vr[1] * stepHeight - 4;
+        var spineHeight = spineTop - spineBottom, spineMid = (spineTop + spineBottom) / 2;
 
         // Glowing inner core
-        var core = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.035, 0.035, spineHeight, 16),
-          new THREE.MeshBasicMaterial({ color: 0x8D7FFF, transparent: true, opacity: 0.32 })
-        );
-        core.position.y = -spineHeight * 0.35;
+        var coreMat = new THREE.MeshBasicMaterial({ color: lapCol, transparent: true, opacity: 0.32 });
+        var core = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, spineHeight, 16), coreMat);
+        core.position.y = spineMid;
         staircaseGroup.add(core);
+        tintMats.push(coreMat);
 
         // Wireframe outer spine
         var outerSpine = new THREE.Mesh(
           new THREE.CylinderGeometry(0.24, 0.24, spineHeight, 12, 18, true),
           new THREE.MeshBasicMaterial({ color: 0x474555, wireframe: true, transparent: true, opacity: 0.16 })
         );
-        outerSpine.position.y = -spineHeight * 0.35;
+        outerSpine.position.y = spineMid;
         staircaseGroup.add(outerSpine);
 
-        // Helical handrail
-        if (totalSteps > 1) {
-          var railPoints = [];
-          var railSegments = totalSteps * 8;
-          for (var r = 0; r <= railSegments; r++) {
-            var t = (r / railSegments) * (totalSteps - 1);
-            var a = t * stepAngle;
-            railPoints.push(new THREE.Vector3(
-              Math.cos(-a) * (helixRadius * 1.02),
-              -t * stepHeight + 0.55,
-              Math.sin(-a) * (helixRadius * 1.02)
-            ));
-          }
-          var railMesh = new THREE.Mesh(
-            new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPoints), totalSteps * 10, 0.024, 8, false),
-            new THREE.MeshBasicMaterial({ color: 0x7BD0FF, transparent: true, opacity: 0.48 })
-          );
-          staircaseGroup.add(railMesh);
+        // Race track: dark road, glowing edges, dashed centre line.
+        var r0 = vr[0] - 0.8, r1 = vr[1] + 0.8;
+        var segs = Math.ceil((r1 - r0) * 18);
+        var road = new THREE.Mesh(
+          ribbonGeometry(r0, r1, RAMP_W, 0, segs),
+          // Semi-transparent so the car stays visible where the road curls in front of it.
+          new THREE.MeshStandardMaterial({ color: 0x14141e, roughness: 0.55, metalness: 0.6, side: THREE.DoubleSide, transparent: true, opacity: 0.62, depthWrite: false })
+        );
+        staircaseGroup.add(road);
+        [-1, 1].forEach(function (side) {
+          var edgeMat = new THREE.LineBasicMaterial({ color: lapCol, transparent: true, opacity: 0.9 });
+          staircaseGroup.add(roadLine(r0, r1, side * RAMP_W / 2, segs, edgeMat));
+          tintMats.push(edgeMat);
+        });
+        var dashMat = new THREE.LineDashedMaterial({ color: lapCol, dashSize: 0.07, gapSize: 0.09, transparent: true, opacity: 0.5 });
+        var centre = roadLine(r0, r1, 0, segs, dashMat);
+        centre.computeLineDistances();
+        staircaseGroup.add(centre);
+        tintMats.push(dashMat);
+
+        // Checkered start/finish line between the last project and project 1 (both seams).
+        if (loopOn()) {
+          [-0.5, count() - 0.5].forEach(function (v) {
+            var line = new THREE.Mesh(
+              ribbonGeometry(v - 0.05, v + 0.05, RAMP_W, 0.006, 2),
+              new THREE.MeshBasicMaterial({ map: createCheckerTexture(), side: THREE.DoubleSide })
+            );
+            staircaseGroup.add(line);
+          });
         }
 
-        // Treads + holographic plates
-        filteredProjects.forEach(function (proj, i) {
+        // Treads + holographic plates (clones show the project they stand in for).
+        for (var v = vr[0]; v <= vr[1]; v++) {
+          var k = wrapIdx(v);
+          var proj = filteredProjects[k];
           var stepPivot = new THREE.Group();
-          stepPivot.position.set(0, -i * stepHeight, 0);
-          stepPivot.rotation.y = i * stepAngle;
+          stepPivot.position.set(0, -v * stepHeight, 0);
+          stepPivot.rotation.y = v * stepAngle;
 
           var treadGeo = new THREE.BoxGeometry(2.1, 0.1, 0.88);
           var treadMat = new THREE.MeshStandardMaterial({
             color: 0x131316, roughness: 0.25, metalness: 0.85,
-            emissive: proj.color, emissiveIntensity: i === 0 ? 0.32 : 0.06
+            emissive: proj.color, emissiveIntensity: 0.06
           });
           var tread = new THREE.Mesh(treadGeo, treadMat);
           tread.position.set(helixRadius * 0.58, 0, 0);
-          tread.userData = { stepIndex: i };
+          tread.userData = { stepIndex: v };
           stepPivot.add(tread);
           hitTargets.push(tread);
 
-          var lineMat = new THREE.LineBasicMaterial({ color: proj.color, transparent: true, opacity: i === 0 ? 1.0 : 0.38 });
+          var lineMat = new THREE.LineBasicMaterial({ color: proj.color, transparent: true, opacity: 0.38 });
           var wireframe = new THREE.LineSegments(new THREE.EdgesGeometry(treadGeo), lineMat);
           wireframe.position.copy(tread.position);
           stepPivot.add(wireframe);
 
           var plateMat = new THREE.MeshBasicMaterial({
-            map: createStepPlateTexture(proj, i), transparent: true,
-            opacity: i === 0 ? 0.96 : 0.45, side: THREE.DoubleSide
+            map: createStepPlateTexture(proj, k), transparent: true,
+            opacity: 0.45, side: THREE.DoubleSide
           });
           var plate = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.68), plateMat);
           plate.position.set(helixRadius * 0.72, 0.48, 0.12);
           plate.rotation.y = GROUP_YAW_OFFSET * -0.8; // nearly square to the camera when active
-          plate.userData = { stepIndex: i };
+          plate.userData = { stepIndex: v };
           stepPivot.add(plate);
           hitTargets.push(plate);
 
@@ -543,8 +710,191 @@
           stepPivot.add(post);
 
           staircaseGroup.add(stepPivot);
-          stepMeshes.push({ pivot: stepPivot, plate: plate, treadMat: treadMat, lineMat: lineMat, plateMat: plateMat, postMat: post.material });
+          stepMeshes.push({ v: v, pivot: stepPivot, plate: plate, treadMat: treadMat, lineMat: lineMat, plateMat: plateMat, postMat: post.material });
+        }
+
+        if (car) { staircaseGroup.add(car.group); staircaseGroup.add(car.trail); }
+      }
+
+      // ---- Pace car ----
+      var TRAIL_SEGS = 40;
+      function buildCar() {
+        var group = new THREE.Group();
+        var body = new THREE.Group();
+        group.add(body);
+        // Racing livery: body in the lap colour, twin white stripes, dark glass.
+        var paint = new THREE.MeshStandardMaterial({ color: lapCol, metalness: 0.2, roughness: 0.36, emissive: lapCol, emissiveIntensity: 0.12 });
+        var stripe = new THREE.MeshStandardMaterial({ color: 0xf6f6fb, metalness: 0.1, roughness: 0.4 });
+        var glass = new THREE.MeshStandardMaterial({ color: 0x05060c, metalness: 0.6, roughness: 0.12 });
+        var accent = new THREE.MeshBasicMaterial({ color: lapCol });
+        var head = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        var tail = new THREE.MeshBasicMaterial({ color: 0xff2d55 });
+        var dark = new THREE.MeshStandardMaterial({ color: 0x08080b, roughness: 0.7 });
+        function box(w, h, d, mat, x, y, z) {
+          var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+          m.position.set(x, y, z);
+          body.add(m);
+          return m;
+        }
+        // Side profile (forward = +x in the drawing) extruded across the car's width,
+        // then turned so the profile runs nose-to-tail along +z.
+        function extrudeProfile(shape, width, bevel, bevelSize) {
+          var g = new THREE.ExtrudeGeometry(shape, {
+            depth: width, curveSegments: 14, bevelEnabled: true,
+            bevelThickness: bevel, bevelSize: bevelSize != null ? bevelSize : bevel * 0.8, bevelSegments: 3
+          });
+          g.translate(0, 0, -width / 2);
+          g.rotateY(-Math.PI / 2);
+          return g;
+        }
+
+        // Low sports-coupe lower body: ducktail, flat beltline, sloping bonnet and nose.
+        var hull = new THREE.Shape();
+        hull.moveTo(-0.27, 0.035);
+        hull.lineTo(-0.276, 0.086);                              // tail face
+        hull.lineTo(-0.236, 0.099);                              // ducktail lip
+        hull.quadraticCurveTo(-0.17, 0.106, -0.1, 0.106);        // rear deck
+        hull.lineTo(0.12, 0.106);                                // beltline
+        hull.quadraticCurveTo(0.2, 0.098, 0.272, 0.058);         // bonnet to nose
+        hull.lineTo(0.276, 0.035);                               // chin
+        hull.lineTo(-0.27, 0.035);
+        body.add(new THREE.Mesh(extrudeProfile(hull, 0.2, 0.012), paint));
+
+        // Glass cabin: raked windshield, fastback rear window, dark side windows.
+        var cabin = new THREE.Shape();
+        cabin.moveTo(-0.14, 0.1);
+        cabin.quadraticCurveTo(-0.06, 0.168, 0.01, 0.17);
+        cabin.quadraticCurveTo(0.07, 0.168, 0.135, 0.1);
+        cabin.lineTo(-0.14, 0.1);
+        body.add(new THREE.Mesh(extrudeProfile(cabin, 0.16, 0.008), glass));
+
+        // Painted roof panel over the middle of the cabin, narrower so the side windows show.
+        var roof = new THREE.Shape();
+        roof.moveTo(-0.08, 0.15);
+        roof.quadraticCurveTo(-0.035, 0.178, 0.01, 0.18);
+        roof.quadraticCurveTo(0.05, 0.178, 0.08, 0.152);
+        roof.lineTo(-0.08, 0.15);
+        body.add(new THREE.Mesh(extrudeProfile(roof, 0.13, 0.005), paint));
+
+        // Twin stripes over nose, roof and tail: narrow copies of the body and roof that sit just proud of them.
+        [-0.024, 0.024].forEach(function (x) {
+          var s1 = new THREE.Mesh(extrudeProfile(hull, 0.014, 0.003, 0.0135), stripe);
+          var s2 = new THREE.Mesh(extrudeProfile(roof, 0.014, 0.003, 0.0075), stripe);
+          s1.position.x = s2.position.x = x;
+          body.add(s1, s2);
         });
+
+        box(0.2, 0.014, 0.012, tail, 0, 0.078, -0.285);          // full-width tail-light bar
+        box(0.17, 0.022, 0.02, dark, 0, 0.046, -0.28);           // rear diffuser
+        box(0.21, 0.006, 0.03, paint, 0, 0.106, -0.246);         // low ducktail blade
+        box(0.055, 0.012, 0.012, head, -0.062, 0.062, 0.283);    // headlights
+        box(0.055, 0.012, 0.012, head, 0.062, 0.062, 0.283);
+        box(0.006, 0.008, 0.38, accent, -0.119, 0.062, 0);       // side neon stripes
+        box(0.006, 0.008, 0.38, accent, 0.119, 0.062, 0);
+
+        // Neon underglow in the lap colour.
+        var glowMat = new THREE.MeshBasicMaterial({ map: createGlowTexture(), color: lapCol, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+        var glow = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.8), glowMat);
+        glow.rotation.x = -Math.PI / 2;
+        glow.position.y = 0.01;
+        group.add(glow);
+        var glowLight = new THREE.PointLight(lapCol, 1.1, 1.6);
+        glowLight.position.set(0, 0.02, 0);
+        group.add(glowLight);
+        // Key light above and ahead so the body shows its curves.
+        var keyLight = new THREE.PointLight(0xffffff, 1.1, 2.2);
+        keyLight.position.set(0.35, 0.7, 0.45);
+        group.add(keyLight);
+
+        // Wheels stick out past the body like a real sports car; a dark bar on the
+        // rim makes the spin visible.
+        var wheels = [];
+        var tyreGeo = new THREE.CylinderGeometry(0.052, 0.052, 0.05, 18);
+        var rimGeo = new THREE.CylinderGeometry(0.032, 0.032, 0.052, 14);
+        var tyreMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 0.85 });
+        var rimMat = new THREE.MeshStandardMaterial({ color: 0x9a9aac, metalness: 0.9, roughness: 0.25 });
+        [[-0.128, 0.16], [0.128, 0.16], [-0.128, -0.155], [0.128, -0.155]].forEach(function (w) {
+          var hub = new THREE.Group();
+          hub.position.set(w[0], 0.052, w[1]);
+          var tyre = new THREE.Mesh(tyreGeo, tyreMat);
+          tyre.rotation.z = Math.PI / 2;
+          hub.add(tyre);
+          var rim = new THREE.Mesh(rimGeo, rimMat);
+          rim.rotation.z = Math.PI / 2;
+          hub.add(rim);
+          hub.add(new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.058, 0.01), dark));
+          group.add(hub);
+          wheels.push(hub);
+        });
+
+        // Light trail: a ribbon along the road behind the car, rebuilt every frame.
+        var verts = (TRAIL_SEGS + 1) * 2;
+        var trailGeo = new THREE.BufferGeometry();
+        trailGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(verts * 3), 3));
+        trailGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(verts * 3), 3));
+        var tIdx = [];
+        for (var i = 0; i < TRAIL_SEGS; i++) { var b = i * 2; tIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+        trailGeo.setIndex(tIdx);
+        var trail = new THREE.Mesh(trailGeo, new THREE.MeshBasicMaterial({
+          vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+        }));
+        trail.frustumCulled = false;
+
+        return {
+          group: group, body: body, wheels: wheels, head: head, accent: accent, paint: paint,
+          glowMat: glowMat, glowLight: glowLight, trail: trail,
+          prevP: currentScrollProgress, speed: 0, dir: 1
+        };
+      }
+
+      var _c = null, _ahead = null, _m = null, _up = null; // created in initScene (needs THREE)
+      var ARC_PER_STEP = Math.sqrt(Math.pow(RAMP_R * stepAngle, 2) + stepHeight * stepHeight);
+
+      function updateCar(p, t, isNarrow) {
+        var vCar = p + CAR_LEAD;
+        var dp = p - car.prevP;
+        car.prevP = p;
+        if (Math.abs(dp) > 1e-4) car.dir = dp > 0 ? 1 : -1;
+        car.speed += (Math.abs(dp) * 60 - car.speed) * 0.12; // ~steps per second
+
+        // Sit on the road, nose pointing down the spiral.
+        rampPoint(vCar, _c);
+        rampPoint(vCar + 0.04, _ahead);
+        car.group.position.copy(_c);
+        _m.lookAt(_ahead, _c, _up);
+        car.group.quaternion.setFromRotationMatrix(_m);
+        car.group.scale.setScalar(isNarrow ? 1.15 : 1.5);
+
+        // Wheels roll with the distance travelled; the body bobs a little.
+        var roll = (dp * ARC_PER_STEP) / 0.046;
+        car.wheels.forEach(function (w) { w.rotation.x += roll; });
+        var moving = Math.min(1, car.speed);
+        car.body.position.y = Math.sin(t * 9) * 0.004 * moving + Math.sin(t * 1.6) * 0.003;
+        // Headlights pulse while parked, full beam while driving.
+        car.head.color.setScalar(0.72 + 0.28 * Math.max(moving, 0.5 + 0.5 * Math.sin(t * 2.4)));
+        car.glowLight.intensity = 0.9 + 0.5 * moving;
+
+        // Light trail behind the car, longer the faster it goes.
+        var len = Math.min(1.8, car.speed * 0.5);
+        car.trail.visible = len > 0.03;
+        if (!car.trail.visible) return;
+        var pos = car.trail.geometry.attributes.position.array;
+        var col = car.trail.geometry.attributes.color.array;
+        for (var i = 0; i <= TRAIL_SEGS; i++) {
+          var f = i / TRAIL_SEGS; // 0 = tail end, 1 = at the car
+          var v = vCar - car.dir * (0.2 + len * (1 - f));
+          var a = v * stepAngle, w = 0.17 * f * (isNarrow ? 1.15 : 1.5) / 1.5;
+          rampPoint(v, _c);
+          var dx = Math.cos(a), dz = -Math.sin(a), o = i * 6;
+          pos[o] = _c.x - dx * w; pos[o + 1] = _c.y + 0.02; pos[o + 2] = _c.z - dz * w;
+          pos[o + 3] = _c.x + dx * w; pos[o + 4] = _c.y + 0.02; pos[o + 5] = _c.z + dz * w;
+          var fade = Math.pow(f, 1.6) * Math.min(1, car.speed);
+          col[o] = col[o + 3] = lapCol.r * fade;
+          col[o + 1] = col[o + 4] = lapCol.g * fade;
+          col[o + 2] = col[o + 5] = lapCol.b * fade;
+        }
+        car.trail.geometry.attributes.position.needsUpdate = true;
+        car.trail.geometry.attributes.color.needsUpdate = true;
       }
 
       function initScene() {
@@ -555,6 +905,10 @@
 
         var scene = new THREE.Scene();
         scene.fog = new THREE.FogExp2(0x070709, 0.085);
+
+        lapCol = new THREE.Color(LAP_COLORS[0]);
+        lapTarget = new THREE.Color(LAP_COLORS[0]);
+        _c = new THREE.Vector3(); _ahead = new THREE.Vector3(); _m = new THREE.Matrix4(); _up = new THREE.Vector3(0, 1, 0);
 
         // Level camera aimed at the active step's plate height.
         camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 100);
@@ -585,11 +939,12 @@
         }
         var pGeo = new THREE.BufferGeometry();
         pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
-        var particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xC6BFFF, size: 0.028, transparent: true, opacity: 0.5 }));
+        var particleMat = new THREE.PointsMaterial({ color: 0xC6BFFF, size: 0.028, transparent: true, opacity: 0.5 });
+        var particles = new THREE.Points(pGeo, particleMat);
         scene.add(particles);
 
         canvas.addEventListener("click", function () {
-          if (hoveredStepIdx >= 0) scrollToStep(hoveredStepIdx);
+          if (hoveredV !== null) scrollToPos(hoveredV + 1);
         });
 
         window.addEventListener("resize", function () {
@@ -597,6 +952,8 @@
           camera.updateProjectionMatrix();
           renderer.setSize(window.innerWidth, window.innerHeight);
         });
+
+        var violetBase = new THREE.Color(0xC6BFFF), particleBase = new THREE.Color(0xC6BFFF);
 
         function animate() {
           requestAnimationFrame(animate);
@@ -616,10 +973,10 @@
           // Desktop: helix in the right half, clear of the text. Narrow: plate centred in the upper half.
           staircaseGroup.rotation.y = -p * stepAngle + GROUP_YAW_OFFSET + sway + pointer.x * 0.08;
           staircaseGroup.position.y = p * stepHeight + (isNarrow ? 0.75 : 0) + bob + pointer.y * 0.06;
-          staircaseGroup.position.x = isNarrow ? -1.55 : 0.35;
+          staircaseGroup.position.x = isNarrow ? -1.8 : 0.35;
 
-          // Intro: camera pulled back so the whole spiral is visible; it flies in for step 1.
-          var introT = Math.max(0, Math.min(1, -p));
+          // Intro (lap 1 only): camera pulled back so the whole spiral is visible; it flies in for step 1.
+          var introT = lap === 1 ? Math.max(0, Math.min(1, -p)) : 0;
           var introEase = introT * introT * (3 - 2 * introT);
           camera.position.set(introEase * (isNarrow ? 0 : -3), 1.35 + introEase * 2.1, 7.6 + introEase * 5.6);
           camera.lookAt(0, 0.35 - introEase * 4.4, 0);
@@ -628,21 +985,29 @@
 
           syncToProgress(p);
 
+          // Lap colour eases toward the colour of the lap being shown.
+          lapTarget.set(lapColor(shownLap));
+          lapCol.lerp(lapTarget, 0.05);
+          tintMats.forEach(function (m) { m.color.copy(lapCol); });
+          violetLight.color.copy(violetBase).lerp(lapCol, 0.6);
+          particleMat.color.copy(particleBase).lerp(lapCol, 0.7);
+
           raycaster.setFromCamera(mouseVec, camera);
           var hits = raycaster.intersectObjects(hitTargets, false);
-          hoveredStepIdx = hits.length > 0 ? hits[0].object.userData.stepIndex : -1;
-          canvas.style.cursor = hoveredStepIdx >= 0 ? "pointer" : "default";
+          hoveredV = hits.length > 0 ? hits[0].object.userData.stepIndex : null;
+          canvas.style.cursor = hoveredV !== null ? "pointer" : "default";
 
-          stepMeshes.forEach(function (m, idx) {
-            var dist = Math.abs(idx - p);
-            m.pivot.visible = dist < 2.4 || introEase > 0.02;
+          stepMeshes.forEach(function (m) {
+            var dist = Math.abs(m.v - p);
+            // Steps above project 1 are the previous lap, so they only exist from lap 2 on.
+            m.pivot.visible = (dist < 2.4 || introEase > 0.02) && (m.v >= 0 || lap > 1);
             if (!m.pivot.visible) return;
             // Two curves: a wide one so the previous and next steps stay readable as previews,
             // and a sharp one that only the active step gets (it grows and steps forward).
             var preview = Math.max(0, 1 - dist * 0.45);
             var sp = Math.max(0, 1 - dist * 1.4);
             var spot = sp * sp * (3 - 2 * sp);
-            var hoverBoost = idx === hoveredStepIdx && spot < 0.5 ? 0.3 : 0;
+            var hoverBoost = m.v === hoveredV && spot < 0.5 ? 0.3 : 0;
             var teaser = introEase * 0.45; // every step glows a little in the overview
             m.treadMat.emissiveIntensity = 0.04 + preview * 0.18 + spot * 0.3 + hoverBoost + teaser * 0.6;
             m.lineMat.opacity = Math.min(1, 0.08 + preview * 0.6 + spot * 0.32 + hoverBoost + teaser);
@@ -651,14 +1016,22 @@
             // The active plate steps forward, grows and floats gently.
             var s = 1 + spot * (isNarrow ? 0.12 : 0.38);
             m.plate.scale.set(s, s, s);
-            m.plate.position.y = 0.48 + spot * 0.3 + Math.sin(t * 1.3 + idx) * 0.035 * idleAmp;
+            m.plate.position.y = 0.48 + spot * 0.3 + Math.sin(t * 1.3 + m.v) * 0.035 * idleAmp;
             m.plate.position.z = 0.12 + spot * 0.5;
           });
+
+          car.accent.color.copy(lapCol);
+          car.glowMat.color.copy(lapCol);
+          car.glowLight.color.copy(lapCol);
+          car.paint.emissive.copy(lapCol);
+          car.paint.color.copy(lapCol);
+          updateCar(p, t, isNarrow);
 
           particles.rotation.y += reduceMotion ? 0.0004 : 0.0009;
           renderer.render(scene, camera);
         }
 
+        car = buildCar();
         build3DSpiralSteps();
         animate();
         return true;
@@ -666,11 +1039,11 @@
 
       $("intro-count").textContent = String(allProjects.length);
       rebuildScrollTrack();
-      updateActiveStepUI(0);
+      updateActiveStepUI(0, 1);
       stepCounterEl.textContent = "INTRO · " + String(filteredProjects.length).padStart(2, "0") + " PROJECTS";
 
       var has3D = false;
-      try { has3D = initScene(); } catch (err) { has3D = false; }
+      try { has3D = initScene(); } catch (err) { has3D = false; if (window.console) console.error(err); }
 
       // index.html#step-N (e.g. "Back to Spiral" from a project page) lands on that step.
       function stepFromHash() {
@@ -680,11 +1053,14 @@
       var startStep = stepFromHash();
       if (startStep >= 0) {
         scrollToStep(startStep, true);
+        programmaticScroll = false;
         currentScrollProgress = startStep;
+        if (car) car.prevP = startStep;
         syncToProgress(startStep);
       } else {
         syncToProgress(scrollProgress());
         currentScrollProgress = scrollProgress();
+        if (car) car.prevP = currentScrollProgress;
       }
       window.addEventListener("hashchange", function () {
         var s = stepFromHash();
@@ -701,10 +1077,16 @@
       $("intro-start").addEventListener("click", function () { scrollToStep(0); });
       $("intro-browse").addEventListener("click", function (e) { e.stopPropagation(); toggleMenu(true); });
 
-      // Move exactly one screen (-1 = intro) from wherever the scroll currently rests.
+      // The name in the header always goes back to the intro (and lap 1).
+      document.querySelector('a[href="#staircase-top"]').addEventListener("click", function (e) {
+        e.preventDefault();
+        lap = 1;
+        scrollToPos(0);
+      });
+
+      // Move exactly one screen from wherever the scroll currently rests.
       function stepBy(dir) {
-        var cur = Math.round(scrollProgress());
-        scrollToStep(Math.max(-1, Math.min(filteredProjects.length - 1, cur + dir)));
+        scrollToPos(Math.round(window.scrollY / sectionHeight()) + dir);
       }
 
       // Arrow / Page keys move exactly one project (when nothing else has focus).
@@ -735,7 +1117,24 @@
         window.addEventListener(evt, function () { programmaticScroll = false; }, { passive: true });
       });
 
+      // The invisible lap jump: page and 3D move by one full lap together.
+      function jumpBy(steps) {
+        var y = window.scrollY + steps * sectionHeight();
+        lastScrollY = y;
+        window.scrollTo({ top: y, behavior: "instant" });
+        currentScrollProgress += steps;
+        if (car) car.prevP += steps;
+      }
+
+      function maybeWrap() {
+        if (!loopOn() || menuPanel.classList.contains("is-open")) return;
+        var n = count(), pos = window.scrollY / sectionHeight();
+        if (pos >= n + 1 - 0.02) { lap++; jumpBy(-n); }          // past the last project → next lap
+        else if (lap > 1 && pos <= 0.02) { lap--; jumpBy(n); }   // above project 1 in lap 2+ → previous lap's end
+      }
+
       function settleOnStep() {
+        maybeWrap();
         if (programmaticScroll) { programmaticScroll = false; return; }
         if (menuPanel.classList.contains("is-open")) return;
         var h = sectionHeight();
@@ -745,7 +1144,7 @@
         if (scrollDir > 0) targetIdx = frac > 0.15 ? base + 1 : base;
         else if (scrollDir < 0) targetIdx = frac < 0.85 ? base : base + 1;
         else targetIdx = Math.round(pos);
-        targetIdx = Math.max(0, Math.min(filteredProjects.length, targetIdx));
+        targetIdx = Math.max(0, Math.min(maxProgress() + 1, targetIdx));
         var targetY = targetIdx * h;
         if (Math.abs(targetY - window.scrollY) > 4) {
           programmaticScroll = true;
@@ -789,13 +1188,17 @@
           browseHeadingEl.textContent = "Browse Projects (" + countStr + ")";
           filterTelemetryEl.textContent = "DISCIPLINE: " + labelMap[cat] + " · SCROLL OR ↑ ↓ KEYS";
 
+          lap = 1;
+          shownLap = 1;
           activeStepIdx = -1;
           rebuildScrollTrack();
           build3DSpiralSteps();
           renderBrowseGrid();
           // Land on the first project of the chosen discipline.
           scrollToStep(0, true);
+          programmaticScroll = false;
           currentScrollProgress = 0;
+          if (car) car.prevP = 0;
           syncToProgress(0);
         });
       });
@@ -803,9 +1206,7 @@
       // ---- Stepper buttons ----
       $("step-prev-btn").addEventListener("click", function () { stepBy(-1); });
       $("step-next-btn").addEventListener("click", function () { stepBy(1); });
-      $("step-jump-next").addEventListener("click", function () {
-        scrollToStep(activeStepIdx + 1 >= filteredProjects.length ? 0 : activeStepIdx + 1);
-      });
+      $("step-jump-next").addEventListener("click", function () { stepBy(1); });
     })();
   </script>
 </body>
