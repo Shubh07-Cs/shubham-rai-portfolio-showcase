@@ -1,6 +1,15 @@
-/* Shared Tailwind theme (from the Stitch design system). Load right after the Tailwind CDN script. */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
+/*
+ * Tailwind theme (from the Stitch design system).
+ * After using new Tailwind classes in a page, rebuild assets/tailwind.css:
+ *   npm --prefix tools run build:css
+ * (first time on a machine: cd tools, then npm install)
+ */
+const path = require('path');
+const root = path.join(__dirname, '..').replace(/\\/g, '/');
+
+module.exports = {
+  content: [root + '/*.html', root + '/assets/projects.js'],
+  plugins: [require('@tailwindcss/forms'), require('@tailwindcss/container-queries')],
   darkMode: 'class',
   theme: {
     extend: {

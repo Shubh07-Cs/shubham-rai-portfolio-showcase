@@ -103,3 +103,15 @@ window.escapeHtml = function (s) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
 };
+
+// Loads three.js once the page has painted, then runs `done`. If it can't load, the page stays 2D.
+window.loadThree = function (done) {
+  requestAnimationFrame(function () {
+    setTimeout(function () {
+      var s = document.createElement("script");
+      s.src = "assets/vendor/three-r128.min.js"; // same path as the preload link in each page
+      s.onload = done;
+      document.head.appendChild(s);
+    }, 0);
+  });
+};

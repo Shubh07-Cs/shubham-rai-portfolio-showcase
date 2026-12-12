@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Project · Shubham Kumar Rai</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script src="assets/tailwind-config.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;family=Commissioner:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preload" href="assets/fonts/syne-latin-v24.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/commissioner-latin-v24.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/spline-sans-mono-latin-v13.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/material-symbols-v391-11icons.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/vendor/three-r128.min.js" as="script" fetchpriority="low">
   <link rel="stylesheet" href="assets/base.css">
-  <script src="assets/projects.js"></script>
+  <!-- Built file; see tools/tailwind.config.js. Keep it last so it wins over the styles above. -->
+  <link rel="stylesheet" href="assets/tailwind.css">
 </head>
 <body class="bg-void-black text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
 
@@ -78,6 +78,7 @@
     </nav>
   </main>
 
+  <script src="assets/projects.js"></script>
   <script>
     (function () {
       var esc = window.escapeHtml;
@@ -300,11 +301,17 @@
         }
       }
 
-      createShaderStage($("case-hero-canvas"), 0.85, 2.4, 1.45);
-      var sb = createShaderStage($("sandbox-canvas"), 1.0, 2.6, 1.5);
-      [["sb-turbulence", "uTurb"], ["sb-freq", "uFreq"], ["sb-rim", "uRim"]].forEach(function (pair) {
-        var input = $(pair[0]);
-        if (input) input.addEventListener("input", function () { if (sb) sb[pair[1]].value = parseFloat(input.value); });
+      // three.js arrives after the text is on screen.
+      window.loadThree(function () {
+        createShaderStage($("case-hero-canvas"), 0.85, 2.4, 1.45);
+        var sb = createShaderStage($("sandbox-canvas"), 1.0, 2.6, 1.5);
+        [["sb-turbulence", "uTurb"], ["sb-freq", "uFreq"], ["sb-rim", "uRim"]].forEach(function (pair) {
+          var input = $(pair[0]);
+          if (!input || !sb) return;
+          function apply() { sb[pair[1]].value = parseFloat(input.value); }
+          input.addEventListener("input", apply);
+          apply(); // the slider may have moved before the 3D was ready
+        });
       });
     })();
   </script>

@@ -5,14 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shubham Kumar Rai — AI Engineer &amp; Full-Stack Developer</title>
   <meta name="description" content="Portfolio of Shubham Kumar Rai: LLM apps, RAG pipelines, multi-agent systems and real-time web apps, presented as an interactive 3D spiral staircase.">
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script src="assets/tailwind-config.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;family=Commissioner:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preload" href="assets/fonts/syne-latin-v24.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/commissioner-latin-v24.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/spline-sans-mono-latin-v13.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/material-symbols-v391-11icons.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/vendor/three-r128.min.js" as="script" fetchpriority="low">
   <link rel="stylesheet" href="assets/base.css">
-  <script src="assets/projects.js"></script>
   <style>
     #category-menu-panel {
       transform-origin: top right;
@@ -46,6 +44,10 @@
       #step-title, #intro-heading { font-size: clamp(38px, 3.7vw, 60px); line-height: 1.06; }
     }
 
+    /* The 3D loads after the text, so it fades in. */
+    #spiral-webgl-canvas { opacity: 0; transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1); }
+    #spiral-webgl-canvas.is-ready { opacity: 1; }
+
     /* Progress rail */
     .rail-tick { display: flex; align-items: center; justify-content: flex-end; width: 40px; height: 22px; }
     .rail-tick span { display: block; height: 2px; width: 12px; border-radius: 2px; background: #474555; transition: width 300ms cubic-bezier(0.16, 1, 0.3, 1), background-color 300ms; }
@@ -76,6 +78,8 @@
       .scroll-cue { animation: none; }
     }
   </style>
+  <!-- Built file; see tools/tailwind.config.js. Keep it last so it wins over the styles above. -->
+  <link rel="stylesheet" href="assets/tailwind.css">
 </head>
 <body class="bg-void-black text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
 
@@ -223,6 +227,7 @@
     <div id="spiral-scroll-track" class="w-full"></div>
   </main>
 
+  <script src="assets/projects.js"></script>
   <script>
     (function () {
       var allProjects = window.PROJECTS;
@@ -1043,7 +1048,6 @@
       stepCounterEl.textContent = "INTRO · " + String(filteredProjects.length).padStart(2, "0") + " PROJECTS";
 
       var has3D = false;
-      try { has3D = initScene(); } catch (err) { has3D = false; if (window.console) console.error(err); }
 
       // index.html#step-N (e.g. "Back to Spiral" from a project page) lands on that step.
       function stepFromHash() {
@@ -1055,24 +1059,29 @@
         scrollToStep(startStep, true);
         programmaticScroll = false;
         currentScrollProgress = startStep;
-        if (car) car.prevP = startStep;
         syncToProgress(startStep);
       } else {
         syncToProgress(scrollProgress());
         currentScrollProgress = scrollProgress();
-        if (car) car.prevP = currentScrollProgress;
       }
       window.addEventListener("hashchange", function () {
         var s = stepFromHash();
         if (s >= 0) scrollToStep(s);
       });
 
-      // Without WebGL the cards still follow scrolling.
-      if (!has3D) {
-        window.addEventListener("scroll", function () {
-          syncToProgress(scrollProgress());
-        }, { passive: true });
-      }
+      // Until the 3D is running (or if WebGL is unavailable) the cards follow scrolling directly.
+      window.addEventListener("scroll", function () {
+        if (!has3D) syncToProgress(scrollProgress());
+      }, { passive: true });
+
+      // three.js arrives after the text is on screen; the staircase then fades in.
+      window.loadThree(function () {
+        currentScrollProgress = scrollProgress();
+        try { has3D = initScene(); } catch (err) { has3D = false; if (window.console) console.error(err); }
+        if (!has3D) return;
+        canvas.classList.add("is-ready");
+        redrawPlatesWhenFontsLoad();
+      });
 
       $("intro-start").addEventListener("click", function () { scrollToStep(0); });
       $("intro-browse").addEventListener("click", function (e) { e.stopPropagation(); toggleMenu(true); });
@@ -1162,9 +1171,17 @@
         }, { passive: true });
       }
 
-      // Plate textures are drawn on a canvas, so redraw once the web fonts arrive.
-      if (has3D && document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(build3DSpiralSteps);
+      // Plate textures are drawn on a canvas, so redraw them if the web fonts arrive after the 3D.
+      function redrawPlatesWhenFontsLoad() {
+        var fonts = ["800 104px Syne", "700 40px Syne", "500 22px 'Spline Sans Mono'"];
+        if (!document.fonts || fonts.every(function (f) { return document.fonts.check(f); })) return;
+        Promise.all(fonts.map(function (f) { return document.fonts.load(f); })).then(function () {
+          stepMeshes.forEach(function (m) {
+            var k = wrapIdx(m.v);
+            m.plateMat.map.dispose();
+            m.plateMat.map = createStepPlateTexture(filteredProjects[k], k);
+          });
+        }, function () { /* fonts failed: keep the fallback text */ });
       }
 
       // ---- Discipline filter ----
