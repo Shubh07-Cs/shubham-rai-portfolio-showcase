@@ -12,11 +12,49 @@
  *   caseStudy.sample    – { heading, query, answer, citations: [{ source, detail }] }
  *   caseStudy.lab       – { heading, caption } shows the interactive shader sandbox
  *   caseStudy.metrics   – [{ label, value, note }]
+ *   caseStudy.gallery   – { heading, items: [{ src, label, caption }] } screenshots in a browser frame
+ *   caseStudy.flow      – { heading, steps: [{ title, note }] } numbered pipeline
+ *   caseStudy.features  – { heading, items: [{ tag, title, body }] }
+ *   caseStudy.architecture – { heading, layers: [{ label, value }] }
+ *   caseStudy.code      – { heading, caption, lines: [] }
+ * Optional `page` is a custom page for the project, used instead of project.html.
+ * gallery.address is the text in the browser frame when there is no `live` URL.
+ * Optional `live` is a deployed URL; it adds "Live Demo" buttons.
+ * Optional `download` is { url, label }; it adds a download button instead.
+ * Optional `oldId` keeps links to a renamed project working.
  * repo defaults to https://github.com/Shubh07-Cs/<id>.
  */
 window.GITHUB_BASE = "https://github.com/Shubh07-Cs/";
 
 window.PROJECTS = [
+  {
+    id: "Hospital-Information-Management-System", title: "Mercy Care HIMS", category: "web-dev", catLabel: "FULL-STACK", year: "LIVE · 2026",
+    stack: "NEXT.JS 16 · REACT 19 · POSTGRESQL · TYPESCRIPT", colorHex: "#7BD0FF",
+    live: "https://hims-cyan.vercel.app/login",
+    desc: "Role-aware hospital information system covering the full patient journey: registration, OPD booking, consultation, IPD beds, billing and discharge.",
+    page: "hims.html"
+  },
+  {
+    id: "simpcrick8", title: "SimpCrick8", category: "web-dev", catLabel: "WEB GAME", year: "LIVE · 2026",
+    stack: "REACT · VITE · CANVAS · JAVASCRIPT", colorHex: "#FFB876",
+    live: "https://simpcrick8.onrender.com/",
+    desc: "One-tap arcade cricket in the browser: read the delivery, time the tap, clear the rope. Quick Match, Tournament, Endless, Daily Challenge and duels with friends.",
+    page: "simpcrick8.html"
+  },
+  {
+    id: "LiveCollaborativeEditor", title: "Live Collaborative Editor", category: "web-dev", catLabel: "REAL-TIME WEB", year: "2025",
+    stack: "REACT 19 · YJS · SOCKET.IO · MONACO", colorHex: "#FFB876",
+    repo: "https://github.com/Shubh07-Cs/LiveColaborativeEditor", // the repo name has one "l"
+    desc: "Shared code editor in the browser: open a room, send the link, and write the same file together. Conflicting edits merge on their own.",
+    page: "collaborative-editor.html"
+  },
+  {
+    id: "DocReader", title: "DocReader", category: "android", catLabel: "ANDROID", year: "V1.0 · 2026",
+    stack: "KOTLIN · MUPDF · APACHE POI · ML KIT", colorHex: "#8D7FFF",
+    download: { url: "https://github.com/Shubh07-Cs/DocReader/releases/latest", label: "Download APK" },
+    desc: "One Android app for every document: PDF, Word, Excel, PowerPoint, e-books, comics and text, opened on the phone with no account and no upload.",
+    page: "docreader.html"
+  },
   {
     id: "IndianLawAI", title: "IndianLawAI", category: "ai-ml", catLabel: "AI / ML", year: "FLAGSHIP",
     stack: "PYTHON · RAG · CHROMADB · LLMS", colorHex: "#C6BFFF",
@@ -52,10 +90,14 @@ window.PROJECTS = [
       ]
     }
   },
-  { id: "BajajFin", title: "BajajFin", category: "ai-ml", catLabel: "AI / ML", year: "2025", stack: "LLMS · SEMANTIC SEARCH · EMBEDDINGS", colorHex: "#8D7FFF",
-    desc: "LLM semantic search system engineered for financial document retrieval and high-precision query ranking." },
   { id: "PlotLineage", title: "PlotLineage", category: "ai-ml", catLabel: "AI / ML", year: "FEATURED", stack: "PYTHON · NLP · ENTITY MATCHING", colorHex: "#7BD0FF",
     desc: "Matches old and new Bihar land plots across historical and modern survey records—solving a unique real-world problem." },
+  {
+    id: "DocuLens", oldId: "BajajFin", title: "DocuLens", repo: "https://github.com/Shubh07-Cs/BajajFin", category: "ai-ml", catLabel: "AI / ML", year: "2025",
+    stack: "PYTHON · FASTAPI · GEMINI · FAISS", colorHex: "#8D7FFF",
+    desc: "Question-answering API for insurance policies: send a PDF or Word link with your questions, and get answers with the clauses behind them.",
+    page: "doculens.html"
+  },
   { id: "HiverAISupportAgent", title: "HiverAISupportAgent", category: "ai-ml", catLabel: "AI / ML", year: "2025", stack: "ANTHROPIC API · MULTI-AGENT · PYTHON", colorHex: "#C6BFFF",
     desc: "AI customer support agent capable of ticket triage, context-aware drafting, and automated resolution routing." },
   { id: "AI-Dungeon-Master", title: "AI Dungeon Master", category: "ai-ml", catLabel: "AI / ML", year: "2025", stack: "LLMS · NARRATIVE STATE · PYTHON", colorHex: "#8D7FFF",
@@ -72,20 +114,14 @@ window.PROJECTS = [
     desc: "Interactive Power BI dashboard tracking revenue cohorts, regional velocity, and executive sales KPIs." },
   { id: "Heart-Disease-Prediction", title: "Heart Disease Prediction", category: "ds", catLabel: "DATA SCIENCE", year: "2024", stack: "PYTHON · SCIKIT-LEARN · ML", colorHex: "#FFB876",
     desc: "Supervised machine learning classification model predicting cardiovascular risk from clinical indicators." },
-  { id: "LiveCollaborativeEditor", title: "LiveCollaborativeEditor", category: "web-dev", catLabel: "WEB DEVELOPMENT", year: "2025", stack: "REACT · NODE.JS · SOCKET.IO", colorHex: "#7BD0FF",
-    desc: "Real-time collaborative editor enabling simultaneous multi-cursor editing for two users over WebSockets." },
   { id: "FAAS", title: "FAAS", category: "web-dev", catLabel: "WEB DEVELOPMENT", year: "2025", stack: "FACE AUTH · REACT · PYTHON", colorHex: "#00A6E0",
     desc: "Face Authentication Attendance System combining real-time facial recognition with a full-stack web portal." },
   { id: "HospitalX", title: "HospitalX", category: "web-dev", catLabel: "WEB DEVELOPMENT", year: "2024", stack: "REACT · NODE.JS · REST APIS", colorHex: "#7BD0FF",
     desc: "Full-featured hospital web application for patient appointments, department directories, and care workflows." },
   { id: "TeddyPups", title: "TeddyPups", category: "web-dev", catLabel: "WEB DEVELOPMENT", year: "2024", stack: "HTML · CSS · JAVASCRIPT", colorHex: "#00A6E0",
     desc: "Responsive pet care and adoption web platform with service booking and clean editorial product showcases." },
-  { id: "simpcrick8", title: "simpcrick8", category: "web-dev", catLabel: "WEB DEVELOPMENT", year: "2024", stack: "MONGODB · EXPRESS · REACT · NODE", colorHex: "#C6BFFF",
-    desc: "Full-stack MERN cricket game featuring live match state, player statistics, and interactive gameplay." },
   { id: "GolfDraw", title: "GolfDraw", category: "web-dev", catLabel: "WEB DEVELOPMENT", year: "2024", stack: "REACT · NODE.JS · POSTGRESQL", colorHex: "#7BD0FF",
     desc: "Full-stack web application built for interactive tournament bracket management and live draw scheduling." },
-  { id: "DocReader", title: "DocReader", category: "android", catLabel: "ANDROID", year: "2024", stack: "JAVA · ANDROID SDK", colorHex: "#8D7FFF",
-    desc: "Native Android universal document reader engineered to open and render all kinds of documents cleanly." },
   { id: "TelegramJobs", title: "TelegramJobs", category: "tools", catLabel: "AUTOMATION / TOOLS", year: "2025", stack: "PYTHON · BOT API · AUTOMATION", colorHex: "#7BD0FF",
     desc: "Automated job watcher that monitors engineering openings and dispatches filtered alerts to Telegram." },
   { id: "ExcelCRM", title: "ExcelCRM", category: "tools", catLabel: "AUTOMATION / TOOLS", year: "2025", stack: "PYTHON · CRM AGENT · AUTOMATION", colorHex: "#C6BFFF",
@@ -95,7 +131,8 @@ window.PROJECTS = [
 window.PROJECTS.forEach(function (p) {
   p.color = parseInt(p.colorHex.slice(1), 16);
   p.repo = p.repo || (window.GITHUB_BASE + p.id);
-  p.url = "project.html?id=" + encodeURIComponent(p.id);
+  p.cta = p.live ? { url: p.live, label: "Live Demo", live: true } : p.download ? { url: p.download.url, label: p.download.label, live: false } : null;
+  p.url = p.page || "project.html?id=" + encodeURIComponent(p.id);
 });
 
 window.escapeHtml = function (s) {

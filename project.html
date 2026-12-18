@@ -17,7 +17,7 @@
 
   <header class="fixed top-0 left-0 right-0 z-40 pointer-events-none p-gutter-lg lg:p-page-margin flex items-center justify-between gap-gutter-md">
     <div class="pointer-events-auto flex items-center gap-gutter-md">
-      <a id="back-link" href="index.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-mono text-mono-xs uppercase transition-colors duration-state-change hover:border-dark-primary hover:text-dark-primary">
+      <a id="back-link" href="index.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-mono text-mono-sm uppercase transition-colors duration-state-change hover:border-dark-primary hover:text-dark-primary">
         <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
         <span>BACK TO SPIRAL</span>
       </a>
@@ -25,10 +25,14 @@
     </div>
 
     <div class="pointer-events-auto flex items-center gap-gutter-sm">
-      <a href="about.html" class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface-variant font-mono text-mono-xs uppercase transition-colors duration-state-change hover:border-dark-secondary hover:text-dark-secondary">
+      <a href="about.html" class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface-variant font-mono text-mono-sm uppercase transition-colors duration-state-change hover:border-dark-secondary hover:text-dark-secondary">
         <span>ABOUT &amp; CERTS</span>
       </a>
-      <a id="repo-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-dark-primary text-dark-on-primary font-mono text-mono-xs uppercase transition-colors duration-state-change hover:bg-dark-primary-container hover:text-dark-on-primary-container">
+      <a id="live-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-mono text-mono-sm uppercase transition-colors duration-state-change hover:border-dark-secondary hover:text-dark-secondary">
+        <span class="live-dot" data-live-dot aria-hidden="true"></span>
+        <span id="live-label">LIVE DEMO</span>
+      </a>
+      <a id="repo-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-dark-primary text-dark-on-primary font-mono text-mono-sm uppercase transition-colors duration-state-change hover:bg-dark-primary-container hover:text-dark-on-primary-container">
         <span>GITHUB REPO</span>
         <span class="material-symbols-outlined text-body-md" aria-hidden="true">north_east</span>
       </a>
@@ -49,6 +53,18 @@
         </div>
         <h1 id="title" class="font-display text-display-xl-mobile md:text-display-xl text-dark-on-surface break-words"></h1>
         <p id="summary" class="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty"></p>
+        <div id="hero-cta" class="hidden flex flex-wrap items-center gap-gutter-md">
+          <a id="hero-live" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-dark-primary-container hover:text-dark-on-primary-container">
+            <span class="live-dot" data-live-dot aria-hidden="true"></span>
+            <span id="hero-live-label">Launch live demo</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span>
+          </a>
+          <a id="hero-repo" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-label text-label-lg transition-colors duration-state-change hover:border-dark-secondary hover:text-dark-secondary">
+            <span>View source</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span>
+          </a>
+          <span id="hero-host" class="font-mono text-mono-xs text-dark-outline uppercase"></span>
+        </div>
         <div id="meta" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg pt-gutter-lg border-t border-dark-outline-variant"></div>
         <div id="no-case-study" class="hidden flex flex-wrap items-center gap-gutter-md pt-gutter-lg border-t border-dark-outline-variant">
           <span class="font-mono text-mono-xs text-dark-outline uppercase">Full write-up coming soon · code and README are on GitHub</span>
@@ -84,8 +100,9 @@
       var esc = window.escapeHtml;
       var list = window.PROJECTS;
       var params = new URLSearchParams(location.search);
-      var idx = list.findIndex(function (p) { return p.id === params.get("id"); });
+      var idx = list.findIndex(function (p) { var id = params.get("id"); return id && (p.id === id || p.oldId === id); });
       if (idx < 0) { location.replace("index.html"); return; }
+      if (list[idx].page) { location.replace(list[idx].page); return; }
 
       var p = list[idx];
       var cs = p.caseStudy;
@@ -120,6 +137,21 @@
       }
       if (!cs) $("no-case-study").classList.remove("hidden");
 
+      var liveHost = "";
+      if (p.cta) {
+        try { liveHost = new URL(p.cta.url).host; } catch (e) { liveHost = p.cta.url; }
+        $("live-link").href = p.cta.url;
+        $("live-link").classList.add("sm:inline-flex"); // phones get the hero button instead
+        $("live-label").textContent = p.cta.label;
+        $("hero-live").href = p.cta.url;
+        $("hero-live-label").textContent = p.cta.live ? "Launch live demo" : p.cta.label;
+        document.querySelectorAll("[data-live-dot]").forEach(function (d) { d.hidden = !p.cta.live; });
+        $("hero-repo").href = p.repo;
+        $("hero-host").textContent = (p.cta.live ? "Deployed · " : "Released · ") + liveHost;
+        $("hero-cta").classList.remove("hidden");
+      }
+      document.body.style.setProperty("--accent", p.colorHex);
+
       // ---- Optional sections, numbered in order ----
       var html = "";
       var n = 0;
@@ -130,8 +162,44 @@
       var SECTION = "max-w-6xl mx-auto w-full px-gutter-lg lg:px-page-margin py-section border-t border-dark-outline-variant";
       var H2 = "font-headline text-headline-lg-mobile md:text-headline-lg text-dark-on-surface text-balance";
 
+      function heading(text, h2, colorClass) {
+        return '<div class="flex flex-col gap-gutter-xs">' + label(text, colorClass) + '<h2 class="' + H2 + '">' + esc(h2) + '</h2></div>';
+      }
+
+      // Screenshot showcase: big browser frame + tabs to switch shots.
+      if (cs && cs.gallery && cs.gallery.items.length) {
+        var g = cs.gallery, first = g.items[0];
+        html += '<section class="' + SECTION + ' reveal flex flex-col gap-gutter-xl">' +
+          '<div class="flex flex-wrap items-end justify-between gap-gutter-md">' +
+            heading("Product Tour", g.heading, "text-dark-secondary") +
+            (p.live ? '<a href="' + esc(p.live) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-sm font-mono text-mono-xs text-dark-on-surface-variant uppercase hover:text-dark-secondary transition-colors duration-state-change"><span class="live-dot" aria-hidden="true"></span>Try it live<span class="material-symbols-outlined text-body-md" aria-hidden="true">north_east</span></a>' : "") +
+          '</div>' +
+          '<div class="showcase">' +
+            '<div class="showcase-frame rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest overflow-hidden">' +
+              '<div class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm border-b border-dark-outline-variant">' +
+                '<span class="flex items-center gap-1.5" aria-hidden="true"><span class="w-2.5 h-2.5 rounded-full bg-dark-error/70"></span><span class="w-2.5 h-2.5 rounded-full bg-dark-tertiary/70"></span><span class="w-2.5 h-2.5 rounded-full bg-dark-secondary/70"></span></span>' +
+                '<span class="flex-1 min-w-0 truncate text-center px-gutter-md py-gutter-xs rounded-full bg-void-black border border-dark-outline-variant font-mono text-mono-xs text-dark-outline">' + esc(g.address || liveHost || p.title) + '</span>' +
+                '<span class="w-10" aria-hidden="true"></span>' +
+              '</div>' +
+              '<div class="relative aspect-[16/10] bg-void-black">' +
+                '<img id="gal-img" class="showcase-img absolute inset-0 w-full h-full object-cover object-top" src="' + esc(first.src) + '" alt="' + esc(first.label + ": " + first.caption) + '" width="2160" height="1350" decoding="async">' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<p id="gal-caption" class="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty min-h-[52px]">' + esc(first.caption) + '</p>' +
+          '<div role="tablist" aria-label="Screenshots" class="grid grid-cols-2 ' + ["", "md:grid-cols-1", "md:grid-cols-2", "md:grid-cols-3", "md:grid-cols-4"][Math.min(g.items.length, 4)] + ' gap-gutter-md">' +
+            g.items.map(function (it, i) {
+              return '<button type="button" role="tab" aria-selected="' + (i === 0) + '" data-gal="' + i + '" class="gal-tab text-left rounded-md border border-dark-outline-variant bg-dark-surface-container-lowest overflow-hidden flex flex-col">' +
+                '<span class="block aspect-[16/10] overflow-hidden bg-void-black"><img src="' + esc(it.src) + '" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover object-top"></span>' +
+                '<span class="gal-bar block h-0.5 w-full"></span>' +
+                '<span class="px-gutter-sm py-gutter-sm font-mono text-mono-xs text-dark-on-surface uppercase">' + String(i + 1).padStart(2, "0") + ' · ' + esc(it.label) + '</span>' +
+              '</button>';
+            }).join("") +
+          '</div></section>';
+      }
+
       if (cs && cs.challenge) {
-        html += '<section class="' + SECTION + ' grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">' +
+        html += '<section class="' + SECTION + ' reveal grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">' +
           '<div class="lg:col-span-4 flex flex-col gap-gutter-sm">' + label("The Challenge", "text-dark-primary") +
             '<h2 class="' + H2 + '">' + esc(cs.challenge.heading) + '</h2></div>' +
           '<div class="lg:col-span-8 flex flex-col gap-gutter-md">' +
@@ -139,6 +207,68 @@
               return '<p class="font-body text-body-lg text-dark-on-surface-variant text-pretty">' + esc(t) + '</p>';
             }).join("") +
           '</div></section>';
+      }
+
+      if (cs && cs.flow) {
+        html += '<section class="' + SECTION + ' reveal flex flex-col gap-gutter-xl">' +
+          heading("How It Flows", cs.flow.heading, "text-dark-primary") +
+          '<ol class="flow" style="--n:' + cs.flow.steps.length + '">' +
+            cs.flow.steps.map(function (s, i) {
+              return '<li class="flow-step" style="--i:' + i + '">' +
+                '<span class="flow-node">' + String(i + 1).padStart(2, "0") + '</span>' +
+                '<span class="font-title text-title-md text-dark-on-surface pt-gutter-xs">' + esc(s.title) + '</span>' +
+                '<span class="font-body text-body-md text-dark-on-surface-variant text-pretty">' + esc(s.note) + '</span></li>';
+            }).join("") +
+          '</ol></section>';
+      }
+
+      if (cs && cs.features) {
+        html += '<section class="' + SECTION + ' reveal flex flex-col gap-gutter-xl">' +
+          heading("Highlights", cs.features.heading, "text-dark-secondary") +
+          '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md">' +
+            cs.features.items.map(function (f) {
+              return '<div class="feat-card p-gutter-lg rounded-md border border-dark-outline-variant bg-dark-surface-container-lowest flex flex-col gap-gutter-sm">' +
+                '<span class="font-mono text-mono-xs uppercase" style="color:var(--accent)">' + esc(f.tag) + '</span>' +
+                '<h3 class="font-title text-title-lg text-dark-on-surface">' + esc(f.title) + '</h3>' +
+                '<p class="font-body text-body-md text-dark-on-surface-variant text-pretty">' + esc(f.body) + '</p></div>';
+            }).join("") +
+          '</div></section>';
+      }
+
+      if (cs && (cs.architecture || cs.code)) {
+        var a = cs.architecture, c = cs.code;
+        html += '<section class="' + SECTION + ' reveal grid grid-cols-1 ' + (a && c ? "lg:grid-cols-2" : "") + ' gap-gutter-xl">';
+        if (a) {
+          html += '<div class="flex flex-col gap-gutter-lg">' + heading("Under the Hood", a.heading, "text-dark-primary") +
+            '<dl class="flex flex-col">' +
+              a.layers.map(function (l) {
+                return '<div class="grid grid-cols-12 gap-gutter-md py-gutter-md border-t border-dark-outline-variant">' +
+                  '<dt class="col-span-4 sm:col-span-3 font-mono text-mono-xs uppercase pt-1" style="color:var(--accent)">' + esc(l.label) + '</dt>' +
+                  '<dd class="col-span-8 sm:col-span-9 font-body text-body-md text-dark-on-surface-variant text-pretty">' + esc(l.value) + '</dd></div>';
+              }).join("") +
+            '</dl></div>';
+        }
+        if (c) {
+          html += '<div class="flex flex-col gap-gutter-lg">' + heading("Code Excerpt", c.heading, "text-dark-secondary") +
+            '<div class="rounded-md border border-dark-outline-variant bg-dark-surface-container-lowest overflow-hidden">' +
+              '<div class="px-gutter-md py-gutter-sm border-b border-dark-outline-variant font-mono text-mono-xs text-dark-outline uppercase">' + esc(c.caption) + '</div>' +
+              '<pre class="code-block p-gutter-lg overflow-x-auto font-mono text-[13px] leading-6 text-dark-on-surface"><code>' +
+                c.lines.map(function (ln) { return '<span class="code-line">' + highlight(ln) + '</span>'; }).join("") +
+              '</code></pre></div></div>';
+        }
+        html += '</section>';
+      }
+
+      // Tiny SQL/JS highlighter: comments, strings, keywords. Escapes everything it emits.
+      function highlight(line) {
+        if (/^\s*(--|\/\/|# )/.test(line)) return '<span class="text-dark-outline">' + esc(line) + '</span>';
+        var out = "", last = 0, re = /('[^']*'|"[^"]*")|\b(CREATE|UNIQUE|INDEX|IF|EXISTS|ON|WHERE|SELECT|FOR|UPDATE|AND|OR|NOT|NULL|const|let|return|await|new|when|else)\b/g, m;
+        while ((m = re.exec(line))) {
+          out += esc(line.slice(last, m.index));
+          out += m[1] ? '<span class="text-dark-tertiary">' + esc(m[1]) + '</span>' : '<span class="text-dark-primary">' + esc(m[2]) + '</span>';
+          last = re.lastIndex;
+        }
+        return out + esc(line.slice(last)) || " ";
       }
 
       if (cs && cs.sample) {
@@ -194,6 +324,50 @@
       }
 
       $("sections").innerHTML = html;
+
+      // Sections fade up when they scroll in (everything shows at once without IntersectionObserver).
+      var reveals = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+        reveals.forEach(function (el) { io.observe(el); });
+      } else {
+        reveals.forEach(function (el) { el.classList.add("is-in"); });
+      }
+
+      // Gallery tabs swap the big screenshot (click or arrow keys).
+      if (cs && cs.gallery) {
+        var tabs = Array.prototype.slice.call(document.querySelectorAll(".gal-tab"));
+        var galImg = $("gal-img"), galCap = $("gal-caption"), galIdx = 0, swapTimer;
+        function showShot(i, focus) {
+          if (i === galIdx) return;
+          galIdx = i;
+          var it = cs.gallery.items[i];
+          tabs.forEach(function (t, k) { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+          if (focus) tabs[i].focus();
+          galImg.classList.add("is-swapping");
+          clearTimeout(swapTimer);
+          swapTimer = setTimeout(function () {
+            galImg.src = it.src;
+            galImg.alt = it.label + ": " + it.caption;
+            galCap.textContent = it.caption;
+            galImg.classList.remove("is-swapping");
+          }, 200);
+        }
+        tabs.forEach(function (t, k) {
+          t.tabIndex = k === 0 ? 0 : -1;
+          t.addEventListener("click", function () { showShot(k); });
+          t.addEventListener("keydown", function (e) {
+            var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+            if (!d) return;
+            e.preventDefault();
+            showShot((galIdx + d + tabs.length) % tabs.length, true);
+          });
+        });
+      }
 
       function slider(id, text, min, max, step, value, accent) {
         return '<label class="flex items-center gap-gutter-sm font-mono text-mono-xs text-dark-on-surface-variant uppercase">' +

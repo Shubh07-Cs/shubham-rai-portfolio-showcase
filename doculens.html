@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocuLens · Shubham Kumar Rai</title>
+  <meta name="description" content="DocuLens is an API by Shubham Kumar Rai that answers questions about long insurance policies and returns the clauses behind each answer. Ask a sample policy a question.">
+  <meta name="theme-color" content="#2a1236">
+  <link rel="preload" href="assets/fonts/libre-caslon-condensed-700-latin-v5.3.2.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/commissioner-latin-v24.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/doculens/page.css">
+</head>
+<body>
+  <header class="hero">
+    <nav class="top wrap" aria-label="Portfolio">
+      <a data-back href="index.html">← Back to spiral</a>
+      <span id="step"></span>
+      <a class="push" href="https://github.com/Shubh07-Cs/BajajFin" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </nav>
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <h1>DocuLens</h1>
+        <p class="intro">Ask an insurance policy a question. Get the answer, and the clauses it came from.</p>
+        <p>It's an API I built in Python. Send a link to a PDF or Word file with a list of questions, and it reads the fine print for you.</p>
+        <a class="btn" href="#ask">Ask the sample policy</a>
+      </div>
+      <div id="print" class="print" aria-hidden="true"><div class="small"></div><div class="small big"></div><i class="ring"></i></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="ask" class="wrap ask" aria-labelledby="ask-title">
+      <div class="panel">
+        <h2 id="ask-title">What would you ask it?</h2>
+        <div id="questions" class="questions" role="group" aria-label="Sample questions"></div>
+        <form id="form">
+          <label for="own">Or type your own</label>
+          <div class="field"><input id="own" type="text" autocomplete="off" maxlength="160" placeholder="Is cataract surgery covered?"><button type="submit">Find clauses</button></div>
+        </form>
+        <div id="result" class="result" role="status">
+          <p id="asked" class="asked"></p>
+          <p id="answer" class="answer"></p>
+          <p id="note" class="note"></p>
+        </div>
+        <ol id="matches" class="matches" aria-label="Matched clauses, closest first"></ol>
+        <p class="fine">This page matches words in your browser. The real API compares meaning with Gemini embeddings, and Gemini writes the answers. I wrote the sample ones here.</p>
+      </div>
+      <article id="policy" class="policy" aria-label="Sample policy">
+        <header><b>Family Health Policy</b><span>A sample written for this page. Not real cover.</span></header>
+      </article>
+    </section>
+
+    <section class="cut" aria-labelledby="cut-title">
+      <div class="wrap">
+        <h2 id="cut-title">A clause shouldn't be cut in half</h2>
+        <p class="lead">A long policy is split into passages of 300 words. Each one repeats the last 50 words of the one before, so a short rule that falls on a cut still turns up whole in the next passage.</p>
+        <div class="strips">
+          <p><b>Passage 1</b>…within 15 days of leaving hospital. <mark>Cataract surgery is covered after 24 months of continuous</mark></p>
+          <p><b>Passage 2</b><mark>Cataract surgery is covered after 24 months of continuous</mark> cover. Dialysis counts as day care…</p>
+        </div>
+        <dl class="facts">
+          <div><dt>Finds five</dt><dd>FAISS compares the question with every passage and returns the five closest.</dd></div>
+          <div><dt>Reads three</dt><dd>Only the top three go to Gemini, so it answers from the policy in front of it.</dd></div>
+          <div><dt>Can say no</dt><dd>If the passages don't hold the answer, it's told to say the document doesn't have enough information.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="wrap api" aria-labelledby="api-title">
+      <div>
+        <h2 id="api-title">What the API sends back</h2>
+        <p>One call takes a document and as many questions as you like. The document is read once, then each question gets an answer, its clauses, and a line on how the answer was made.</p>
+        <p>This is the response for the question you asked above, shortened.</p>
+        <p>FastAPI, Gemini and FAISS, with pdfplumber and python-docx reading the files. It ships as a Docker image.</p>
+        <a class="btn dark" href="https://github.com/Shubh07-Cs/BajajFin" target="_blank" rel="noopener noreferrer">View source ↗</a>
+      </div>
+      <figure>
+        <figcaption>POST /hackrx/run</figcaption>
+        <pre tabindex="0" aria-label="Example response"><code id="json"></code></pre>
+      </figure>
+    </section>
+  </main>
+
+  <nav class="wrap foot" aria-label="More projects">
+    <a id="prev" href="#"><small>Previous</small><span id="prev-name"></span></a>
+    <a id="next" href="#"><small>Next</small><span id="next-name"></span></a>
+  </nav>
+  <script src="assets/projects.js"></script>
+  <script src="assets/doculens/page.js"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocReader · Shubham Kumar Rai</title>
+  <meta name="description" content="DocReader is an Android app by Shubham Kumar Rai that opens PDFs, Office files, e-books, comics and text. Drop in a file and see how it works out what it is.">
+  <meta name="theme-color" content="#B91C1C">
+  <link rel="preload" href="assets/fonts/zilla-slab-700-latin-v5.3.1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/commissioner-latin-v24.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/docreader/page.css">
+</head>
+<body>
+  <header id="hero" class="hero" data-tone="pdf">
+    <nav class="top wrap" aria-label="Portfolio">
+      <a data-back href="index.html">← Back to spiral</a>
+      <span id="step"></span>
+      <a class="push" href="https://github.com/Shubh07-Cs/DocReader" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </nav>
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <h1><img src="assets/docreader/logo.webp" alt="" width="160" height="160">DocReader</h1>
+        <p class="intro">One Android app for every document, opened on the phone with no account and no upload.</p>
+        <p>Chat apps and file managers often send files with no proper name. Pick one, or drop in your own, and see how DocReader works out what it is.</p>
+        <div id="samples" class="samples" role="group" aria-label="Sample files with no extension"></div>
+        <div class="row">
+          <label class="btn white"><input id="pick" type="file">Choose a file</label>
+          <a class="btn line" href="https://github.com/Shubh07-Cs/DocReader/releases/latest" target="_blank" rel="noopener noreferrer">Get the app ↗</a>
+        </div>
+        <label class="check"><input id="bare" type="checkbox" checked><span>Pretend my file arrived without its name</span></label>
+      </div>
+
+      <div class="stack">
+        <div class="sheet">
+          <p id="file-name" class="file-name"></p>
+          <div role="status"><p id="kind" class="kind"></p><p id="opens" class="opens"></p></div>
+          <ol id="steps" class="steps"></ol>
+          <p class="cap">The first bytes of the file</p>
+          <div id="bytes" class="bytes" aria-hidden="true"></div>
+          <p class="fine">Read in your browser. Your file isn't uploaded.</p>
+        </div>
+        <p class="drop" aria-hidden="true">Drop it here</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap how" aria-labelledby="how-title">
+      <div>
+        <h2 id="how-title">Name, type, then the bytes themselves</h2>
+        <p>If the ending is one it knows, DocReader goes straight to the right reader. If it isn't, it asks Android for the type. If that's unknown too, it opens the file and looks.</p>
+        <p>Word, Excel and PowerPoint files are all ZIPs underneath, so it checks what's inside. The older formats get the same treatment.</p>
+        <p>The Word reader also looks for itself. A rich text file saved as .doc still opens.</p>
+      </div>
+      <figure>
+        <figcaption>data/FileTypeDetector.kt, shortened</figcaption>
+        <pre><code>return when {
+  at(0, "%PDF") || /* … */ -&gt; FileType.PDF
+  at(0, "AT&amp;TFORM")        -&gt; FileType.DJVU
+  at(0, "Rar!")            -&gt; FileType.CBR
+  at(0, "{\\rtf")          -&gt; FileType.RTF
+  at(0, "PK")              -&gt; zip(context, uri)
+  // …
+  else                     -&gt; text(head)
+}</code></pre>
+      </figure>
+    </section>
+
+    <section class="cabinet" aria-labelledby="types-title">
+      <div class="wrap">
+        <h2 id="types-title">Six kinds of file, read properly</h2>
+        <div id="drawer" class="drawer" data-tone="pdf">
+          <div id="tabs" class="tabs" role="tablist" aria-label="File types">
+            <button type="button" role="tab" id="t1" aria-controls="p1" data-tone="pdf">PDF</button>
+            <button type="button" role="tab" id="t2" aria-controls="p2" data-tone="word">Word</button>
+            <button type="button" role="tab" id="t3" aria-controls="p3" data-tone="excel">Excel</button>
+            <button type="button" role="tab" id="t4" aria-controls="p4" data-tone="slides">PowerPoint</button>
+            <button type="button" role="tab" id="t5" aria-controls="p5" data-tone="ebook">Books &amp; comics</button>
+            <button type="button" role="tab" id="t6" aria-controls="p6" data-tone="text">Text</button>
+          </div>
+          <div class="folder">
+            <div role="tabpanel" id="p1" aria-labelledby="t1">
+              <div><h3>Mark it up and keep the marks</h3><p>Highlight, underline, strike through and add notes. They're saved into the PDF itself, so other readers can show them too.</p><p>Scanned page? Tap to recognise its text, in English or Hindi, on the phone.</p><p class="exts">.pdf</p></div>
+              <svg viewBox="0 0 240 300" aria-hidden="true"><rect class="pg" width="240" height="300" rx="4"/><path class="hd" d="M28 44h120"/><path class="hl" d="M28 98h150M28 118h92"/><path class="tx" d="M28 78h184M28 98h184M28 118h184M28 138h160M28 178h184M28 198h184M28 218h130"/><path class="ul" d="M28 206h100"/><path class="nt" d="M182 226h36v28l-10 10h-26z"/></svg>
+            </div>
+            <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+              <div><h3>Charts are drawn, not skipped</h3><p>Styles, tables, headers, images, charts and SmartArt all appear on the page.</p><p>It opens modern .docx, older .doc and files that need a password.</p><p class="exts">.doc .docx .docm .dot .dotx .odt .ott</p></div>
+              <svg viewBox="0 0 240 300" aria-hidden="true"><rect class="pg" width="240" height="300" rx="4"/><path class="hd" d="M28 44h150"/><path class="tx" d="M28 76h184M28 96h184M28 116h110"/><path class="ax" d="M36 148v100h172"/><path class="br" d="M62 248v-44M98 248v-72M134 248v-56M170 248v-88"/><path class="tx" d="M28 274h120"/></svg>
+            </div>
+            <div role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+              <div><h3>Big sheets on a small phone</h3><p>Rows are read one at a time and kept on disk, so a large workbook doesn't have to fit in memory.</p><p>Frozen rows, merged cells, sheet tabs and number formats work the way you'd expect, and search covers every sheet.</p><p class="exts">.xls .xlsx .xlsm .xlt .xltx .csv .tsv .ods .ots</p></div>
+              <svg viewBox="0 0 240 300" aria-hidden="true"><rect class="pg" width="240" height="300" rx="4"/><path class="fl" d="M0 4a4 4 0 014-4h232a4 4 0 014 4v32H0z"/><path class="gr" d="M0 70h240M0 104h240M0 138h240M0 172h240M0 206h240M0 240h240M0 274h240M48 0v300M112 0v300M176 0v300"/><path class="tx" d="M60 54h36M124 54h28M60 88h26M124 88h38M60 122h40M124 122h22M60 156h30M188 88h30M188 122h24M188 156h34"/><rect class="sel" x="112" y="138" width="64" height="34"/></svg>
+            </div>
+            <div role="tabpanel" id="p4" aria-labelledby="t4" hidden>
+              <div><h3>Present straight from your pocket</h3><p>Go slide by slide, scroll through them all, or present full screen. Thumbnails and speaker notes come along.</p><p>It opens .pptx and the older .ppt.</p><p class="exts">.ppt .pptx .pps .ppsx .pot .potx .odp .otp</p></div>
+              <svg viewBox="0 0 320 300" aria-hidden="true"><rect class="pg" width="320" height="192" rx="4"/><path class="hd" d="M34 54h130"/><path class="tx" d="M34 88h96M34 108h110M34 128h76"/><circle class="fl" cx="238" cy="104" r="46"/><path class="pie" d="M238 104V58a46 46 0 0142 64z"/><rect class="pg" y="214" width="96" height="60" rx="3"/><rect class="pg cur" x="112" y="214" width="96" height="60" rx="3"/><rect class="pg" x="224" y="214" width="96" height="60" rx="3"/><path class="tx" d="M12 234h50M124 234h60M236 234h44M12 250h34M124 250h40M236 250h58"/></svg>
+            </div>
+            <div role="tabpanel" id="p5" aria-labelledby="t5" hidden>
+              <div><h3>Novels and comic books too</h3><p>E-books reflow to a text size you choose. Comic archives open as pages.</p><p>Continue Reading on the home screen takes you back to where you stopped.</p><p class="exts">.epub .cbz .cbr</p></div>
+              <svg viewBox="0 0 240 300" aria-hidden="true"><rect class="pg" width="240" height="300" rx="4"/><path class="fl" d="M16 16h122v112H16z"/><path class="pn" d="M150 16h74v112h-74zM16 140h74v144H16zM102 140h122v144H102z"/><path class="bub" d="M34 34h62a10 10 0 0110 10v18a10 10 0 01-10 10H62l-14 14V72H34a10 10 0 01-10-10V44a10 10 0 0110-10z"/><path class="burst" d="M163 168l10 24 26-8-12 24 24 12-26 6 6 26-22-16-18 20-2-28-28 2 20-18-18-20 28 2z"/></svg>
+            </div>
+            <div role="tabpanel" id="p6" aria-labelledby="t6" hidden>
+              <div><h3>Even the plain ones look good</h3><p>Markdown becomes headings and lists. JSON, XML and logs get proper formatting and colour.</p><p class="exts">.txt .md .rtf .json .xml .html .log .ini .yaml .yml .conf</p></div>
+              <svg viewBox="0 0 240 300" aria-hidden="true"><rect class="pg" width="240" height="300" rx="4"/><path class="tx" d="M28 46h10M48 74h44M68 102h56M68 130h40M48 158h30M48 186h64M28 214h10"/><path class="br thin" d="M106 74h70M138 102h44M122 130h74M126 186h40"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap get" aria-labelledby="get-title">
+      <div>
+        <h2 id="get-title">Put it on your phone</h2>
+        <p>It needs Android 8.0 or newer. Download the file, open it, and allow the install if Android asks.</p>
+        <p>Your documents stay on the phone. The app goes online to check GitHub for a new version.</p>
+        <div class="row"><a class="btn solid" href="https://github.com/Shubh07-Cs/DocReader/releases/latest" target="_blank" rel="noopener noreferrer">Download APK ↗</a><a class="btn plain" href="https://github.com/Shubh07-Cs/DocReader" target="_blank" rel="noopener noreferrer">View source ↗</a></div>
+      </div>
+      <table>
+        <caption>Version 1.0</caption>
+        <thead><tr><th scope="col">Download</th><th scope="col">For</th><th scope="col">Size</th></tr></thead>
+        <tbody>
+          <tr class="best"><th scope="row">arm64-v8a</th><td>Almost all recent phones</td><td>25.7 MB</td></tr>
+          <tr><th scope="row">armeabi-v7a</th><td>Older 32-bit phones</td><td>22.8 MB</td></tr>
+          <tr><th scope="row">x86_64</th><td>Emulators, some Chromebooks</td><td>26.1 MB</td></tr>
+          <tr><th scope="row">x86</th><td>Older emulators</td><td>26.0 MB</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <p class="wrap built">Built in Kotlin with MuPDF, Apache POI, Markwon, Room and Google ML Kit. GitHub Actions builds and publishes each release.</p>
+  </main>
+
+  <nav class="wrap foot" aria-label="More projects">
+    <a id="prev" href="#"><small>Previous</small><span id="prev-name"></span></a>
+    <a id="next" href="#"><small>Next</small><span id="next-name"></span></a>
+  </nav>
+  <script src="assets/projects.js"></script>
+  <script src="assets/docreader/page.js"></script>
+</body>
+</html>

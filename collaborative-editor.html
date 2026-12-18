@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Collaborative Editor · Shubham Kumar Rai</title>
+  <meta name="description" content="A shared code editor by Shubham Kumar Rai. Type in two live editors on the page, cut the connection, and watch both copies merge.">
+  <meta name="theme-color" content="#030712">
+  <link rel="preload" href="assets/fonts/spline-sans-mono-latin-v13.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/commissioner-latin-v24.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/editor/page.css">
+</head>
+<body>
+  <div id="gutter" class="gutter" aria-hidden="true"></div>
+  <div class="page">
+    <nav class="top" aria-label="Portfolio">
+      <a data-back href="index.html">← Back to spiral</a>
+      <span id="step"></span>
+      <a class="push" href="https://github.com/Shubh07-Cs/LiveColaborativeEditor" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </nav>
+
+    <header class="hero">
+      <h1><span class="pick a">Live Collaborative</span> <span class="pick b">Editor</span></h1>
+      <div class="hero-text">
+        <p>A code editor I built where people write the same file at the same time. Open a room, send the link, start typing.</p>
+        <p class="dim">Below are two people in one room. Type in either editor, then cut the connection and type in both.</p>
+      </div>
+    </header>
+
+    <section id="lab" class="lab" data-state="same" aria-label="Two connected editors">
+      <div class="panes">
+        <div id="asha" class="pane a">
+          <div class="pane-top"><b>Asha</b><label>Language <select></select></label></div>
+          <div class="code"><div class="nums" aria-hidden="true"></div><div class="field"><pre aria-hidden="true"><code></code><span class="peer" hidden><em>Ravi</em></span></pre><textarea aria-label="Asha's editor" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" maxlength="1500"></textarea></div></div>
+        </div>
+        <div id="wire" class="wire" aria-hidden="true"><i></i><i></i></div>
+        <div id="ravi" class="pane b">
+          <div class="pane-top"><b>Ravi</b><label>Language <select></select></label></div>
+          <div class="code"><div class="nums" aria-hidden="true"></div><div class="field"><pre aria-hidden="true"><code></code><span class="peer" hidden><em>Asha</em></span></pre><textarea aria-label="Ravi's editor" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" maxlength="1500"></textarea></div></div>
+        </div>
+      </div>
+      <div class="bar">
+        <button id="cut" type="button" class="btn main" aria-pressed="false">Cut the connection</button>
+        <button id="clash" type="button" class="btn">Make them clash</button>
+        <button id="reset" type="button" class="btn">Reset</button>
+        <p class="state"><span id="status" role="status"></span> <span id="bytes" class="dim"></span></p>
+      </div>
+      <p class="fine">Both editors run Yjs, the library the app uses to merge edits. Here a short delay replaces the server, and the name flags are added for this page.</p>
+    </section>
+
+    <main>
+      <section aria-labelledby="lose-title">
+        <h2 id="lose-title">Save the whole file and <span class="pick a">someone loses</span></h2>
+        <p class="lead">Asha changes the number while Ravi renames the variable. If each save replaces the file, the last one wins. If each edit is kept as its own small change, both survive.</p>
+        <div class="two-ways">
+          <div class="edits">
+            <p><b class="who a">Asha</b><code id="edit-a"></code></p>
+            <p><b class="who b">Ravi</b><code id="edit-b"></code></p>
+          </div>
+          <div class="result bad"><h3>Last save wins</h3><code id="last"></code><p>Asha's new price is gone.</p></div>
+          <div class="result good"><h3>Merged with Yjs</h3><code id="merged"></code><p>Both changes are in, with nobody asked to resolve anything.</p></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="path-title">
+        <h2 id="path-title">One keystroke, <span class="pick b">every screen</span></h2>
+        <div class="path">
+          <div class="stop"><h3>Asha's browser</h3><p>Monaco, the editor inside VS Code, takes the keystroke. A binding turns it into a Yjs change and shows it at once.</p></div>
+          <div class="link" aria-hidden="true"></div>
+          <div class="stop mid"><h3>One Node server</h3><p>Socket.IO passes the change to everyone in the room. LevelDB keeps the document on disk. The same server also serves the app.</p></div>
+          <div class="link" aria-hidden="true"></div>
+          <div class="stop"><h3>Ravi's browser</h3><p>Yjs merges the change into his copy. Whatever order changes arrive in, both copies end up the same.</p></div>
+        </div>
+        <figure class="snippet">
+          <figcaption>Frontend/src/app/App.jsx</figcaption>
+          <pre><code><i class="k">new</i> <i class="f">MonacoBinding</i>(
+  ytext,
+  editorRef.current.<i class="f">getModel</i>(),
+  <i class="k">new</i> <i class="f">Set</i>([editorRef.current]),
+  provider.awareness
+)</code></pre>
+        </figure>
+      </section>
+
+      <section aria-labelledby="room-title">
+        <h2 id="room-title">The link <span class="pick a">is the invite</span></h2>
+        <div class="rooms">
+          <figure class="big"><img src="assets/editor/room.webp" alt="The app with two people, Asha and Ravi, connected to room demo42 and a JavaScript file open" width="1200" height="750" loading="lazy" decoding="async"><figcaption>The app itself, with two people in room demo42.</figcaption></figure>
+          <dl>
+            <div><dt>No accounts</dt><dd>The room ID is in the address. Open it, type a name and you're in.</dd></div>
+            <div><dt>See who's here</dt><dd>The sidebar lists everyone connected and updates as people come and go.</dd></div>
+            <div><dt>Eight languages</dt><dd>When one person switches language, the whole room switches. Try it in the editors above.</dd></div>
+            <div><dt>One container</dt><dd>A two-stage Dockerfile builds the React app, then runs it from the Express server.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="end" aria-labelledby="end-title">
+        <h2 id="end-title">Read how it's wired</h2>
+        <p>React 19, Monaco, Yjs, Socket.IO and Express. The whole client is one short file.</p>
+        <a class="btn main" href="https://github.com/Shubh07-Cs/LiveColaborativeEditor" target="_blank" rel="noopener noreferrer">View source ↗</a>
+      </section>
+    </main>
+
+    <nav class="foot" aria-label="More projects">
+      <a id="prev" href="#"><small>Previous</small><span id="prev-name"></span></a>
+      <a id="next" href="#"><small>Next</small><span id="next-name"></span></a>
+    </nav>
+  </div>
+  <script src="assets/projects.js"></script>
+  <script src="assets/editor/page.js"></script>
+</body>
+</html>

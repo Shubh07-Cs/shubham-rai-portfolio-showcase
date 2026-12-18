@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mercy Care HIMS · Shubham Kumar Rai</title>
+  <meta name="description" content="Mercy Care HIMS is a hospital information system by Shubham Kumar Rai. Try its bed allocation, billing and discharge rules on the page.">
+  <meta name="theme-color" content="#F2FBFC">
+  <link rel="preload" href="assets/fonts/red-hat-display-700-latin-v5.3.1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/commissioner-latin-v24.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/hims/page.css">
+</head>
+<body>
+  <nav class="top wrap" aria-label="Portfolio">
+    <a data-back href="index.html">← Back to spiral</a>
+    <span id="step"></span>
+    <a class="push" href="https://github.com/Shubh07-Cs/Hospital-Information-Management-System" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  </nav>
+
+  <header class="wrap hero">
+    <div class="hero-text">
+      <h1><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11"/><path d="M24 14v20M14 24h20"/></svg>Mercy&nbsp;Care HIMS</h1>
+      <p class="intro">A hospital system I built that follows a patient from registration to discharge, for six staff roles and the patients themselves.</p>
+      <p>The hard part is two people clicking at once. Pick a free bed and both desks will ask for it at the same moment.</p>
+      <div class="row">
+        <a class="btn solid" href="https://hims-cyan.vercel.app/login" target="_blank" rel="noopener noreferrer">Open the live app ↗</a>
+        <button id="race" type="button" class="btn">Send both desks to a bed</button>
+      </div>
+    </div>
+
+    <div class="board">
+      <div id="plan" class="plan">
+        <div class="corridor"><span class="desk">Reception</span><i id="d1" class="clerk">1</i><i id="d2" class="clerk two">2</i></div>
+      </div>
+      <ul class="legend"><li class="available">Available</li><li class="occupied">Occupied</li><li class="cleaning">Cleaning</li><li class="maintenance">Maintenance</li><li class="reset"><button id="reset" type="button">Reset beds</button></li></ul>
+      <ol id="log" class="log" aria-label="Server replies">
+        <li><b>Desk 1</b><span>Waiting for a bed</span></li>
+        <li><b>Desk 2</b><span>Waiting for a bed</span></li>
+      </ol>
+      <p class="fine">A simulation in your browser, using the app's own rules, ward rates and error messages.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="rule" aria-labelledby="rule-title">
+      <div class="wrap rule-in">
+        <div>
+          <h2 id="rule-title">The database says no, not just the screen</h2>
+          <p>The bed row is locked while a patient is admitted, so the second request waits, sees the bed is taken and gets a clear 409. If any code path ever skipped that check, the index still refuses a second patient.</p>
+          <p>Doctor appointments use the same idea: one active booking per doctor, date and slot.</p>
+        </div>
+        <figure>
+          <figcaption>db/schema.sql</figcaption>
+          <pre><code>CREATE UNIQUE INDEX IF NOT EXISTS uq_bed_active
+  ON admissions (bed_id)
+  WHERE status = 'Admitted';
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_doctor_slot_active
+  ON appointments (doctor_id, appointment_date, slot_time)
+  WHERE status &lt;&gt; 'Cancelled';</code></pre>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap" aria-labelledby="bill-title">
+      <h2 id="bill-title">Try to leave without paying</h2>
+      <p class="lead">A patient goes home only when the doctor has written a summary and the bill is settled. An Admin can override the balance, but has to give a reason, and it goes in the audit log.</p>
+      <div class="stay">
+        <form id="stay" class="controls" autocomplete="off">
+          <fieldset><legend>Ward</legend><div id="wards" class="seg"></div></fieldset>
+          <label class="slide"><span>Days stayed <output id="days-out"></output></span><input id="days" type="range" min="1" max="10" value="3"></label>
+          <label class="slide"><span>Discount <output id="disc-out"></output></span><input id="disc" type="range" min="0" max="25" step="5" value="0"></label>
+          <label class="check"><input id="summary" type="checkbox"><span>Doctor has written the discharge summary</span></label>
+          <div class="row">
+            <button id="half" type="button" class="btn">Pay half</button>
+            <button id="full" type="button" class="btn">Pay the balance</button>
+          </div>
+        </form>
+        <div class="bill">
+          <h3>Bill <span id="pay-status" class="tag"></span></h3>
+          <dl id="lines"></dl>
+          <button id="discharge" type="button" class="btn solid wide">Discharge patient</button>
+          <p id="reply" class="reply" role="status"></p>
+          <div id="override" class="override" hidden>
+            <label for="reason">Admin override reason</label>
+            <div><input id="reason" type="text" maxlength="120" placeholder="Insurance claim approved"><button id="force" type="button" class="btn">Override</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="roles" aria-labelledby="roles-title">
+      <div class="wrap">
+        <h2 id="roles-title">Everyone sees their own hospital</h2>
+        <p class="lead">One permission map decides both what appears in the menu and what the server allows. Sign in as someone.</p>
+        <div id="role-tabs" class="seg dark" role="group" aria-label="Staff role"></div>
+        <ul id="powers" class="powers"></ul>
+        <p id="role-count" class="fine" role="status"></p>
+      </div>
+    </section>
+
+    <section class="wrap screens" aria-labelledby="screens-title">
+      <div class="screens-head">
+        <h2 id="screens-title">On the ward and at the counter</h2>
+        <p>Next.js 16, React 19 and TypeScript on PostgreSQL. Staff sign in with a secure cookie. Patients have their own portal for bookings, prescriptions and bills.</p>
+      </div>
+      <figure class="s1"><img src="assets/hims/appointments.webp" alt="Appointments screen with the day's bookings, their status and actions" width="1200" height="750" loading="lazy" decoding="async"><figcaption>A visit moves from Booked to Confirmed, Checked-in and Completed. Finishing a consultation creates the bill.</figcaption></figure>
+      <figure class="s2"><img src="assets/hims/billing.webp" alt="Billing screen listing bills with totals, amounts paid and balances" width="1200" height="750" loading="lazy" decoding="async"><figcaption>Totals are worked out on the server. Paying more than the balance is refused.</figcaption></figure>
+    </section>
+
+    <section class="wrap end" aria-labelledby="end-title">
+      <h2 id="end-title">Walk the ward yourself</h2>
+      <p>The sign-in page has a one-tap demo account for each role.</p>
+      <div class="row">
+        <a class="btn light" href="https://hims-cyan.vercel.app/login" target="_blank" rel="noopener noreferrer">Open the live app ↗</a>
+        <a class="btn ghost" href="https://github.com/Shubh07-Cs/Hospital-Information-Management-System" target="_blank" rel="noopener noreferrer">View source ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <nav class="wrap foot" aria-label="More projects">
+    <a id="prev" href="#"><small>Previous</small><span id="prev-name"></span></a>
+    <a id="next" href="#"><small>Next</small><span id="next-name"></span></a>
+  </nav>
+  <script src="assets/projects.js"></script>
+  <script src="assets/hims/page.js"></script>
+</body>
+</html>

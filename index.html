@@ -73,6 +73,24 @@
     @keyframes cue-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
     .scroll-cue { animation: cue-bob 1.8s ease-in-out infinite; }
 
+    #back-to-top-btn {
+      min-height: 44px;
+      padding-inline: 16px;
+      background: rgba(14, 14, 16, 0.94);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+      backdrop-filter: blur(12px);
+    }
+    #back-to-top-btn:hover {
+      background: #C6BFFF;
+      color: #29009F;
+      border-color: #C6BFFF;
+      transform: translateY(-2px);
+    }
+    @media (max-width: 639px) {
+      #back-to-top-btn { width: 44px; padding: 0; justify-content: center; }
+      #back-to-top-btn span:last-child { display: none; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       #category-menu-panel { transition: none !important; }
       .scroll-cue { animation: none; }
@@ -93,25 +111,42 @@
     <div class="lg:hidden fixed inset-0 pointer-events-none" style="background: linear-gradient(180deg, rgba(7,7,9,0.35) 0%, rgba(7,7,9,0) 22%, rgba(7,7,9,0.15) 42%, rgba(7,7,9,0.9) 62%, rgba(7,7,9,0.96) 100%);"></div>
   </div>
 
+  <!-- Brand icons, used by the header, the intro and the project browser -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <symbol id="icon-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+    <symbol id="icon-linkedin" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></symbol>
+  </svg>
+
   <!-- Header -->
   <header class="fixed top-0 left-0 right-0 z-40 pointer-events-none p-gutter-lg lg:p-page-margin flex items-center justify-between gap-gutter-md">
     <div class="pointer-events-auto flex items-center gap-gutter-md">
-      <a href="#staircase-top" class="font-display text-title-md tracking-tight text-dark-on-surface hover:text-dark-primary transition-colors duration-state-change">
+      <a href="#staircase-top" class="font-display text-title-lg tracking-tight text-dark-on-surface hover:text-dark-primary transition-colors duration-state-change">
         SHUBHAM KUMAR RAI
       </a>
-      <span role="status" class="hidden md:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface-variant font-mono text-mono-xs uppercase">
+      <span role="status" class="hidden md:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface-variant font-mono text-mono-sm uppercase">
         <span class="w-1.5 h-1.5 rounded-full bg-dark-secondary" aria-hidden="true"></span>
         <span>AI ENGINEER &amp; FULL-STACK · INDIA</span>
       </span>
+      <nav aria-label="Social profiles" class="hidden lg:flex items-center gap-gutter-xs">
+        <a href="https://github.com/Shubh07-Cs" target="_blank" rel="noopener noreferrer" title="GitHub profile" aria-label="GitHub profile" class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface hover:border-dark-secondary hover:text-dark-secondary transition-colors duration-state-change">
+          <svg class="w-4 h-4 fill-current" aria-hidden="true"><use href="#icon-github"></use></svg>
+        </a>
+        <a href="mailto:srai21029@gmail.com" title="Email Shubham" aria-label="Email Shubham" class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface hover:border-dark-secondary hover:text-dark-secondary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">mail</span>
+        </a>
+        <a href="https://linkedin.com/in/shubhamrai-cs" target="_blank" rel="noopener noreferrer" title="LinkedIn profile" aria-label="LinkedIn profile" class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface hover:border-dark-secondary hover:text-dark-secondary transition-colors duration-state-change">
+          <svg class="w-4 h-4 fill-current" aria-hidden="true"><use href="#icon-linkedin"></use></svg>
+        </a>
+      </nav>
     </div>
 
     <div class="pointer-events-auto relative flex items-center gap-gutter-sm">
       <a href="about.html" class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface-variant font-mono text-mono-xs uppercase tracking-wider transition-colors duration-state-change hover:border-dark-secondary hover:text-dark-secondary">
         <span>ABOUT &amp; CERTS</span>
       </a>
-      <button id="menu-toggle-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="category-menu-panel" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-mono text-mono-xs uppercase tracking-wider transition-colors duration-state-change hover:border-dark-primary hover:text-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary">
+      <button id="menu-toggle-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="category-menu-panel" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-mono text-mono-sm uppercase tracking-wider transition-colors duration-state-change hover:border-dark-primary hover:text-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary">
         <span class="material-symbols-outlined text-body-md" aria-hidden="true">grid_view</span>
-        <span id="menu-active-label">BROWSE PROJECTS (20)</span>
+        <span id="menu-active-label">BROWSE PROJECTS (21)</span>
       </button>
     </div>
   </header>
@@ -122,7 +157,7 @@
       <div class="p-gutter-lg border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md">
         <div class="flex flex-col gap-gutter-xs">
           <span class="font-mono text-mono-xs text-dark-primary uppercase">DIRECT PROJECT INDEX</span>
-          <h2 id="browse-heading" class="font-headline text-headline-md text-dark-on-surface">Browse Projects (20)</h2>
+          <h2 id="browse-heading" class="font-headline text-headline-md text-dark-on-surface">Browse Projects (21)</h2>
         </div>
         <button id="close-browse-drawer" type="button" aria-label="Close project browser" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary hover:text-dark-primary transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
@@ -131,15 +166,21 @@
 
       <!-- Discipline filter pills -->
       <div role="radiogroup" aria-label="Filter by discipline" class="px-gutter-lg py-gutter-md border-b border-dark-outline-variant flex flex-wrap items-center gap-gutter-xs">
-        <button type="button" role="radio" aria-checked="true" data-cat="all" class="cat-option px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant bg-dark-primary text-dark-on-primary font-mono text-mono-xs uppercase transition-colors duration-state-change">ALL (20)</button>
+        <button type="button" role="radio" aria-checked="true" data-cat="all" class="cat-option px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant bg-dark-primary text-dark-on-primary font-mono text-mono-xs uppercase transition-colors duration-state-change">ALL (21)</button>
         <button type="button" role="radio" aria-checked="false" data-cat="ai-ml" class="cat-option px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface font-mono text-mono-xs uppercase transition-colors duration-state-change">AI / ML (07)</button>
         <button type="button" role="radio" aria-checked="false" data-cat="ds" class="cat-option px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface font-mono text-mono-xs uppercase transition-colors duration-state-change">DATA SCIENCE (04)</button>
-        <button type="button" role="radio" aria-checked="false" data-cat="web-dev" class="cat-option px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface font-mono text-mono-xs uppercase transition-colors duration-state-change">WEB DEV (06)</button>
+        <button type="button" role="radio" aria-checked="false" data-cat="web-dev" class="cat-option px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface font-mono text-mono-xs uppercase transition-colors duration-state-change">WEB DEV (07)</button>
         <button type="button" role="radio" aria-checked="false" data-cat="android" class="cat-option px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface font-mono text-mono-xs uppercase transition-colors duration-state-change">ANDROID (01)</button>
         <button type="button" role="radio" aria-checked="false" data-cat="tools" class="cat-option px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface font-mono text-mono-xs uppercase transition-colors duration-state-change">TOOLS (02)</button>
       </div>
 
       <div id="browse-projects-grid" class="flex-1 overflow-y-auto p-gutter-lg grid grid-cols-1 sm:grid-cols-2 gap-gutter-md content-start"></div>
+      <nav aria-label="Contact" class="lg:hidden flex items-center gap-gutter-sm px-gutter-lg py-gutter-md border-t border-dark-outline-variant">
+        <a href="https://github.com/Shubh07-Cs" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface hover:border-dark-secondary hover:text-dark-secondary transition-colors duration-state-change"><svg class="w-5 h-5 fill-current" aria-hidden="true"><use href="#icon-github"></use></svg></a>
+        <a href="https://linkedin.com/in/shubhamrai-cs" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface hover:border-dark-secondary hover:text-dark-secondary transition-colors duration-state-change"><svg class="w-5 h-5 fill-current" aria-hidden="true"><use href="#icon-linkedin"></use></svg></a>
+        <a href="mailto:srai21029@gmail.com" aria-label="Email Shubham" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface hover:border-dark-secondary hover:text-dark-secondary transition-colors duration-state-change"><span class="material-symbols-outlined" aria-hidden="true">mail</span></a>
+        <a href="about.html" class="inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-label text-label-lg hover:border-dark-secondary hover:text-dark-secondary transition-colors duration-state-change">About me</a>
+      </nav>
     </div>
   </div>
 
@@ -150,7 +191,11 @@
     </div>
 
     <div class="pointer-events-auto flex items-center gap-gutter-sm">
-      <span id="step-counter" class="font-mono text-mono-xs text-dark-on-surface uppercase tabular-nums mr-gutter-xs" aria-live="polite">STEP 01 / 20</span>
+      <span id="step-counter" class="font-mono text-mono-xs text-dark-on-surface uppercase tabular-nums mr-gutter-xs" aria-live="polite">STEP 01 / 21</span>
+      <button id="back-to-top-btn" type="button" aria-label="Go to the very top of the portfolio" class="inline-flex items-center gap-gutter-sm min-h-9 px-gutter-md rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-mono text-mono-sm uppercase tracking-wider transition-colors duration-state-change hover:border-dark-primary hover:text-dark-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span>
+        <span>Top</span>
+      </button>
       <button id="step-prev-btn" type="button" aria-label="Previous project" class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface transition-colors duration-state-change hover:border-dark-primary hover:text-dark-primary">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span>
       </button>
@@ -173,7 +218,7 @@
   <!-- Left editorial zone: intro panel, then the active step card, in the same spot -->
   <div class="fixed inset-y-0 left-0 z-20 pointer-events-none grid items-end lg:items-center px-gutter-lg lg:px-page-margin pb-24 lg:pb-0 w-full lg:w-1/2">
     <section id="intro-panel" aria-labelledby="intro-heading" class="stage-panel pointer-events-auto flex flex-col gap-gutter-md w-full min-w-0" style="grid-area:1/1">
-      <span class="self-start px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-secondary uppercase tabular-nums">PORTFOLIO · <span id="intro-count">20</span> PROJECTS</span>
+      <span class="self-start px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-secondary uppercase tabular-nums">PORTFOLIO · <span id="intro-count">21</span> PROJECTS</span>
       <h1 id="intro-heading" class="font-display text-display-xl-mobile md:text-display-lg text-dark-on-surface break-words">Shubham Kumar Rai</h1>
       <p class="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">
         AI engineer and full-stack developer building LLM apps, RAG pipelines, multi-agent systems and real-time web apps.
@@ -188,7 +233,14 @@
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">grid_view</span>
         </button>
       </div>
-      <span class="scroll-cue inline-flex items-center gap-gutter-xs font-mono text-mono-xs text-dark-outline uppercase pt-gutter-md" aria-hidden="true">
+      <!-- The header hides these links on small screens -->
+      <nav aria-label="Contact" class="lg:hidden flex items-center gap-gutter-sm">
+        <a href="https://github.com/Shubh07-Cs" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface hover:border-dark-secondary hover:text-dark-secondary transition-colors duration-state-change"><svg class="w-5 h-5 fill-current" aria-hidden="true"><use href="#icon-github"></use></svg></a>
+        <a href="https://linkedin.com/in/shubhamrai-cs" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface hover:border-dark-secondary hover:text-dark-secondary transition-colors duration-state-change"><svg class="w-5 h-5 fill-current" aria-hidden="true"><use href="#icon-linkedin"></use></svg></a>
+        <a href="mailto:srai21029@gmail.com" aria-label="Email Shubham" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface hover:border-dark-secondary hover:text-dark-secondary transition-colors duration-state-change"><span class="material-symbols-outlined" aria-hidden="true">mail</span></a>
+        <a href="about.html" class="inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-label text-label-lg hover:border-dark-secondary hover:text-dark-secondary transition-colors duration-state-change">About me</a>
+      </nav>
+      <span class="scroll-cue hidden lg:inline-flex items-center gap-gutter-xs font-mono text-mono-xs text-dark-outline uppercase pt-gutter-md" aria-hidden="true">
         <span class="material-symbols-outlined text-body-md">keyboard_double_arrow_down</span> SCROLL TO CLIMB
       </span>
     </section>
@@ -196,22 +248,26 @@
     <div id="step-card-wrap" class="stage-panel is-hidden w-full min-w-0" style="grid-area:1/1" inert>
     <div id="active-step-card" class="pointer-events-auto flex flex-col gap-gutter-md w-full min-w-0">
       <div class="flex flex-wrap items-center gap-gutter-sm">
-        <span id="step-badge" class="px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-secondary uppercase tabular-nums">STEP 01 · AI / ML</span>
-        <span id="step-year" class="font-mono text-mono-xs text-dark-outline uppercase tabular-nums">FLAGSHIP</span>
+        <span id="step-badge" class="px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-secondary uppercase tabular-nums">STEP 01 · FULL-STACK</span>
+        <span id="step-year" class="font-mono text-mono-xs text-dark-outline uppercase tabular-nums">LIVE · 2026</span>
       </div>
 
-      <h2 id="step-title" class="w-full font-display text-display-xl-mobile md:text-display-lg text-dark-on-surface break-words">IndianLawAI</h2>
+      <h2 id="step-title" class="w-full font-display text-display-xl-mobile md:text-display-lg text-dark-on-surface break-words">Mercy Care HIMS</h2>
 
       <p id="step-desc" class="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">
-        ChatGPT-like assistant for Indian law powered by RAG pipelines, ChromaDB embeddings, and citation-grounded statutory retrieval.
+        Role-aware hospital information system covering the full patient journey: registration, OPD booking, consultation, IPD beds, billing and discharge.
       </p>
 
-      <span id="step-stack" class="font-mono text-mono-xs text-dark-primary uppercase tabular-nums">PYTHON · RAG · CHROMADB · LLMS</span>
+      <span id="step-stack" class="font-mono text-mono-xs text-dark-primary uppercase tabular-nums">NEXT.JS 16 · REACT 19 · POSTGRESQL · TYPESCRIPT</span>
 
       <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
-        <a id="step-repo-link" href="project.html?id=IndianLawAI" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-dark-primary-container hover:text-dark-on-primary-container">
+        <a id="step-repo-link" href="hims.html" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-dark-primary-container hover:text-dark-on-primary-container">
           <span id="step-repo-label">Read Case Study</span>
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span>
+        </a>
+        <a id="step-live-link" href="#" target="_blank" rel="noopener noreferrer" hidden class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-label text-label-lg transition-colors duration-state-change hover:border-dark-secondary hover:text-dark-secondary">
+          <span id="step-live-dot" class="live-dot" aria-hidden="true"></span>
+          <span id="step-live-label">Live Demo</span>
         </a>
         <button id="step-jump-next" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-label text-label-lg transition-colors duration-state-change hover:border-dark-secondary hover:text-dark-secondary">
           <span>Next Step</span>
@@ -241,6 +297,7 @@
       var stepBadgeEl = $("step-badge"), stepYearEl = $("step-year"), stepTitleEl = $("step-title");
       var stepDescEl = $("step-desc"), stepStackEl = $("step-stack"), stepRepoLinkEl = $("step-repo-link");
       var stepRepoLabelEl = $("step-repo-label"), stepCounterEl = $("step-counter");
+      var stepLiveLinkEl = $("step-live-link");
       var filterTelemetryEl = $("spiral-telemetry-filter");
       var introPanelEl = $("intro-panel"), stepCardWrapEl = $("step-card-wrap"), stepCardEl = $("active-step-card");
       var railEl = $("progress-rail");
@@ -262,14 +319,17 @@
               '<div class="flex flex-col gap-gutter-xs">' +
                 '<div class="flex items-center justify-between gap-gutter-xs">' +
                   '<span class="font-mono text-mono-xs text-dark-secondary uppercase">STEP ' + num + ' · ' + escapeHtml(p.catLabel) + '</span>' +
-                  '<span class="font-mono text-mono-xs text-dark-outline uppercase">' + escapeHtml(p.year) + '</span>' +
+                  (p.live
+                    ? '<span class="inline-flex items-center gap-gutter-xs font-mono text-mono-xs text-dark-on-surface uppercase"><span class="live-dot" aria-hidden="true"></span>' + escapeHtml(p.year) + '</span>'
+                    : '<span class="font-mono text-mono-xs text-dark-outline uppercase">' + escapeHtml(p.year) + '</span>') +
                 '</div>' +
                 '<h3 class="font-title text-title-md text-dark-on-surface">' + escapeHtml(p.title) + '</h3>' +
                 '<p class="font-body text-body-md text-dark-on-surface-variant">' + escapeHtml(p.desc) + '</p>' +
               '</div>' +
               '<div class="flex items-center gap-gutter-sm pt-gutter-xs">' +
                 '<button type="button" data-jump-step="' + i + '" class="jump-step-btn px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant text-dark-on-surface font-mono text-mono-xs uppercase hover:border-dark-secondary hover:text-dark-secondary transition-colors duration-state-change">Jump to Step</button>' +
-                '<a href="' + projectHref(p) + '" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-mono text-mono-xs uppercase hover:bg-dark-primary-container transition-colors duration-state-change">' + (p.caseStudy ? "Case Study" : "Open") + '</a>' +
+                '<a href="' + projectHref(p) + '" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-mono text-mono-xs uppercase hover:bg-dark-primary-container transition-colors duration-state-change">' + (p.caseStudy || p.page ? "Case Study" : "Open") + '</a>' +
+                (p.cta ? '<a href="' + escapeHtml(p.cta.url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full border border-dark-outline-variant text-dark-on-surface font-mono text-mono-xs uppercase hover:border-dark-secondary hover:text-dark-secondary transition-colors duration-state-change">' + (p.cta.live ? "Live" : escapeHtml(p.cta.label)) + ' ↗</a>' : '') +
               '</div>' +
             '</div>'
           );
@@ -353,7 +413,13 @@
         stepDescEl.textContent = p.desc;
         stepStackEl.textContent = p.stack;
         stepRepoLinkEl.href = projectHref(p);
-        stepRepoLabelEl.textContent = p.caseStudy ? "Read Case Study" : "Inspect Project";
+        stepRepoLabelEl.textContent = p.caseStudy || p.page ? "Read Case Study" : "Inspect Project";
+        stepLiveLinkEl.hidden = !p.cta;
+        if (p.cta) {
+          stepLiveLinkEl.href = p.cta.url;
+          $("step-live-label").textContent = p.cta.label;
+          $("step-live-dot").hidden = !p.cta.live;
+        }
         if (!isIntro) {
           stepCounterEl.textContent = (dl > 1 ? "LAP " + dl + " · " : "") + "STEP " + num + " / " + total;
           stepCounterEl.style.color = dl > 1 ? lapColor(dl) : "";
@@ -486,8 +552,9 @@
         var numWidth = ctx.measureText(numStr).width;
         ctx.fillStyle = "#928EA0";
         ctx.font = "500 22px 'Spline Sans Mono', monospace";
-        ctx.fillText("/ " + String(filteredProjects.length).padStart(2, "0"), 26 + numWidth + 14, 120);
-        ctx.fillText((proj.catLabel + " · " + proj.year).toUpperCase(), 26 + numWidth + 14, 84);
+        var labelX = 26 + numWidth + 14, labelMax = 512 - labelX - 20; // labels never run off the plate
+        ctx.fillText(proj.catLabel.toUpperCase(), labelX, 84, labelMax);
+        ctx.fillText(("/ " + String(filteredProjects.length).padStart(2, "0") + " · " + proj.year).toUpperCase(), labelX, 120, labelMax);
         // Title, shrunk to fit the plate width.
         ctx.fillStyle = "#E5E1E5";
         var titleSize = 40;
@@ -703,7 +770,7 @@
           var plate = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.68), plateMat);
           plate.position.set(helixRadius * 0.72, 0.48, 0.12);
           plate.rotation.y = GROUP_YAW_OFFSET * -0.8; // nearly square to the camera when active
-          plate.userData = { stepIndex: v };
+          plate.userData = { stepIndex: v, isPlate: true };
           stepPivot.add(plate);
           hitTargets.push(plate);
 
@@ -949,7 +1016,17 @@
         scene.add(particles);
 
         canvas.addEventListener("click", function () {
-          if (hoveredV !== null) scrollToPos(hoveredV + 1);
+          raycaster.setFromCamera(mouseVec, camera);
+          var hits = raycaster.intersectObjects(hitTargets, false);
+          if (!hits.length) return;
+          var hit = hits[0].object;
+          if (hit.userData.isPlate) {
+            var k = wrapIdx(hit.userData.stepIndex);
+            var proj = filteredProjects[k];
+            if (proj) window.location.assign(proj.url);
+            return;
+          }
+          if (hit.userData.stepIndex !== undefined) scrollToPos(hit.userData.stepIndex + 1);
         });
 
         window.addEventListener("resize", function () {
@@ -1224,6 +1301,10 @@
       $("step-prev-btn").addEventListener("click", function () { stepBy(-1); });
       $("step-next-btn").addEventListener("click", function () { stepBy(1); });
       $("step-jump-next").addEventListener("click", function () { stepBy(1); });
+      $("back-to-top-btn").addEventListener("click", function () {
+        scrollToStep(-1);
+        history.replaceState(null, "", location.pathname);
+      });
     })();
   </script>
 </body>

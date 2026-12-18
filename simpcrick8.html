@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SimpCrick8 · Shubham Kumar Rai</title>
+  <meta name="description" content="SimpCrick8 is a one-tap arcade cricket game by Shubham Kumar Rai. Play a six-ball chase on the page, then see how the timing, deliveries and modes work.">
+  <meta name="theme-color" content="#0B0F3A">
+  <link rel="preload" href="assets/fonts/bangers-latin-v5.3.1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/nunito-700-latin-v5.3.1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/simpcrick8/page.css">
+</head>
+<body>
+  <!-- Playable hero. The script fills #pitch with the game's own canvas. -->
+  <header id="stage" class="stage" data-mode="demo">
+    <div id="pitch" class="pitch"></div>
+
+    <nav id="topbar" class="topbar" aria-label="Portfolio">
+      <a data-back class="pill" href="index.html">← Back to spiral</a>
+      <span id="step" class="pill pill-ink wide-only"></span>
+      <a class="pill push" href="https://github.com/Shubh07-Cs/simpcrick8" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </nav>
+
+    <div id="intro" class="intro">
+      <h1><img src="assets/simpcrick8/logo.webp" alt="SimpCrick8" width="720" height="408" fetchpriority="high"></h1>
+      <div class="sticker intro-card">
+        <p>One-tap arcade cricket I designed and built. This is the real game engine: six balls, one target.</p>
+        <fieldset class="levels">
+          <legend>Bowling</legend>
+          <label><input type="radio" name="difficulty" value="easy" checked><span>Easy</span></label>
+          <label><input type="radio" name="difficulty" value="medium"><span>Medium</span></label>
+          <label><input type="radio" name="difficulty" value="hard"><span>Hard</span></label>
+        </fieldset>
+        <div class="row">
+          <button id="play" type="button" class="btn btn-red">Play an over</button>
+          <a class="btn btn-plain" href="https://simpcrick8.onrender.com/" target="_blank" rel="noopener noreferrer">Full game ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <div id="hud" class="hud sticker" hidden>
+      <p class="score"><span id="score">0/0</span><span id="need"></span></p>
+      <ol id="balls" aria-label="This over"></ol>
+      <div id="power" class="power"><i></i><span id="power-label">Power</span></div>
+    </div>
+
+    <div id="callout" class="callout" aria-live="polite"></div>
+
+    <div id="controls" class="controls" hidden>
+      <p id="line" class="line"></p>
+      <p id="timing" class="timing"></p>
+      <div class="shots">
+        <button type="button" data-aim="left">◀ Left</button>
+        <button type="button" data-aim="straight">▲ Straight</button>
+        <button type="button" data-aim="right">Right ▶</button>
+      </div>
+      <div class="extras">
+        <button id="loft" type="button" aria-pressed="false">Loft off</button>
+        <button id="sound" type="button" aria-pressed="false">Sound off</button>
+      </div>
+      <p class="keys">Swing when the ball meets the ring. Keys: ← ↑ → to hit, ↓ to defend, L to loft.</p>
+    </div>
+
+    <button id="exit" type="button" class="pill exit" aria-label="Leave the crease" hidden>✕<span>&nbsp;Leave the crease</span></button>
+    <button id="resume" type="button" class="btn btn-amber resume" hidden>Paused. Tap to resume</button>
+
+    <div id="card" class="card sticker" hidden>
+      <h2 id="card-title"></h2>
+      <p id="card-text"></p>
+      <div class="row">
+        <button id="again" type="button" class="btn btn-red">Play again</button>
+        <button id="card-match" type="button" class="btn btn-amber" hidden>Chase a target</button>
+        <a class="btn btn-plain" href="https://simpcrick8.onrender.com/" target="_blank" rel="noopener noreferrer">Full game ↗</a>
+      </div>
+    </div>
+  </header>
+  <noscript><p class="noscript">The playable over needs JavaScript. You can still <a href="https://simpcrick8.onrender.com/">open the full game</a>.</p></noscript>
+
+  <main>
+    <section class="wrap" aria-labelledby="modes-title">
+      <h2 id="modes-title">Five ways to play</h2>
+      <div class="bento">
+        <article class="tile amber big">
+          <h3>Quick Match</h3>
+          <p>Eight clubs, ten countries, one to three overs. Pick a side and chase the target.</p>
+          <svg class="bat" viewBox="0 0 200 200" aria-hidden="true"><path d="M150 10l20 20-45 45 8 8-80 90q-22 18-38 2t2-38l90-80 8 8z"/></svg>
+        </article>
+        <article class="tile mint">
+          <h3>Tournament</h3>
+          <p>Three league games. Top two reach the semi-final, then the final.</p>
+        </article>
+        <article class="tile purple"><h3>Endless</h3><p>Bat until you're out. The bowling speeds up every over.</p></article>
+        <article class="tile sky"><h3>Daily</h3><p>A new target each day, with bonus coins.</p></article>
+        <article class="tile red"><h3>Friends</h3><p>Online rooms for eight, duels on one phone, or a challenge code.</p></article>
+      </div>
+    </section>
+
+    <section class="night" aria-labelledby="lab-title">
+      <div class="wrap">
+        <h2 id="lab-title">Fourteen balls to read</h2>
+        <p class="lead">Each delivery has its own path, bounce and pace. These are drawn from the engine's numbers and move at match speed.</p>
+        <div class="lab">
+          <div class="lab-picker">
+            <h3>Pace</h3><div id="lab-pace" class="chips"></div>
+            <h3>Spin</h3><div id="lab-spin" class="chips"></div>
+          </div>
+          <div class="lab-screen">
+            <svg id="lab-view" viewBox="0 0 640 330" role="img" aria-label="Path of the selected delivery, side on and from above"></svg>
+            <div class="lab-info" aria-live="polite">
+              <div><h3 id="lab-name"></h3><p id="lab-note"></p></div>
+              <dl>
+                <div><dt>Type</dt><dd id="lab-kind"></dd></div>
+                <div><dt>Time to bat</dt><dd id="lab-time"></dd></div>
+                <div><dt>Best shot</dt><dd id="lab-shot"></dd></div>
+              </dl>
+              <button id="lab-face" type="button" class="btn btn-amber">Face this ball</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" aria-labelledby="timing-title">
+      <h2 id="timing-title">Milliseconds decide it</h2>
+      <p class="lead">Every swing is graded by how far it lands from the perfect moment. Harder bowling shrinks the window. Reading the direction correctly widens it by a quarter.</p>
+      <div id="windows" class="windows sticker"></div>
+      <ul class="legend"><li class="perfect">Perfect</li><li class="great">Great</li><li class="good">Good</li><li class="edge">Edge</li></ul>
+    </section>
+
+    <section class="wrap" aria-labelledby="code-title">
+      <h2 id="code-title">A whole match in 11 characters</h2>
+      <p class="lead">Challenge codes need no server. The code itself carries the ball seed and your score, so a friend faces the same deliveries and knows what to beat.</p>
+      <div class="sticker ticket">
+        <p id="code" class="code"></p>
+        <div class="bits" role="img" aria-label="55 bits: 24 for the ball seed, 2 difficulty, 2 overs, 8 runs, 3 wickets, 5 and 5 for the teams, 6 checksum">
+          <span style="--b:24" class="b1"><b>24</b>Ball seed</span><span style="--b:4" class="b2"><b>4</b>Level, overs</span><span style="--b:11" class="b3"><b>11</b>Runs, wickets</span><span style="--b:10" class="b4"><b>10</b>Both teams</span><span style="--b:6" class="b5"><b>6</b>Typo check</span>
+        </div>
+        <p class="bits-note">55 bits in all. The last six catch a mistyped code before the match starts.</p>
+      </div>
+      <div class="pair">
+        <div><h3>Online without a game server</h3><p>Rooms run peer to peer on Poki Netlib. Scores and emotes travel straight between browsers, and a new host takes over if the first one leaves.</p></div>
+        <div><h3>No audio files</h3><p>The bat, the crowd and the stumps are all synthesised in the browser with Web Audio, which keeps the download small.</p></div>
+        <div><h3>Built with</h3><p>React 19 for the menus, one canvas for the pitch, and Vite for the build. Progress saves in the browser, with no login.</p></div>
+      </div>
+    </section>
+
+    <section class="final" aria-labelledby="final-title">
+      <div class="wrap final-in">
+        <div>
+          <h2 id="final-title">Your turn to bat</h2>
+          <p>Shop, missions, tournaments and online rooms are in the full game. It's free and opens in the browser.</p>
+          <div class="row">
+            <a class="btn btn-red" href="https://simpcrick8.onrender.com/" target="_blank" rel="noopener noreferrer">Play SimpCrick8 ↗</a>
+            <a class="btn btn-plain" href="https://github.com/Shubh07-Cs/simpcrick8" target="_blank" rel="noopener noreferrer">View source ↗</a>
+          </div>
+        </div>
+        <a class="shot" href="https://simpcrick8.onrender.com/" target="_blank" rel="noopener noreferrer"><img src="assets/simpcrick8/menu.webp" alt="SimpCrick8 main menu with Quick Match, Tournament, Endless, Daily Challenge and Friends" width="1120" height="700" loading="lazy" decoding="async"></a>
+      </div>
+    </section>
+  </main>
+
+  <nav class="wrap foot" aria-label="More projects">
+    <a id="prev" href="#"><small>Previous</small><span id="prev-name"></span></a>
+    <a data-back class="btn btn-amber" href="index.html">Back to spiral</a>
+    <a id="next" href="#" class="right"><small>Next</small><span id="next-name"></span></a>
+  </nav>
+
+  <script src="assets/projects.js"></script>
+  <script src="assets/simpcrick8/page.js"></script>
+</body>
+</html>
